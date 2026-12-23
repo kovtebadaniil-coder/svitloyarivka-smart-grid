@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Світлоярівка Smart Grid (v0.6) - Інтерактивний цифровий двійник</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --blue: #0284c7;
+      --blue-bg: #f0f9ff;
+      --blue-border: #bae6fd;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ver { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .badge-safe { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    .mode-btn.active[data-mode="simple"] { color: var(--green); }
+    .mode-btn.active[data-mode="engineer"] { color: var(--blue); }
+
+    /* Stepper Navigation */
+    .stepper-wrap {
+      padding: 18px 0 8px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-btn:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    .step-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .step-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .step-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+
+    .step-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content & Sections */
+    main {
+      padding: 14px 0 40px;
+    }
+
+    .level-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .level-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .level-header {
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .level-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .level-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      max-width: 780px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary.active, .btn-primary:hover {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-danger.active {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-success.active {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-amber.active {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* SVG containers */
+    .svg-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Status cards list */
+    .obj-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .obj-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .obj-item.ok { background: var(--green-bg); border-color: var(--green-border); }
+    .obj-item.warn { background: var(--amber-bg); border-color: var(--amber-border); }
+    .obj-item.off { background: var(--red-bg); border-color: var(--red-border); }
+
+    .obj-name { font-weight: 800; font-size: 0.88rem; }
+    .obj-status { font-size: 0.78rem; font-weight: 700; }
+    .obj-item.ok .obj-status { color: var(--green); }
+    .obj-item.warn .obj-status { color: var(--amber); }
+    .obj-item.off .obj-status { color: var(--red); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch-circle { border-radius: 50%; }
+
+    /* Comparison Bars */
+    .bar-block {
+      margin-bottom: 16px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .saving-banner {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .saving-banner-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .saving-banner-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.clickable { cursor: pointer; transition: background 0.15s; }
+    tr.clickable:hover { background: var(--blue-bg); }
+    tr.clickable.selected-row { background: var(--amber-bg); }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Generator Toggle Cards (Level 4) */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gen-card {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--green-border);
+      background: var(--green-bg);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gen-card.disabled {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      opacity: 0.9;
+    }
+
+    .gen-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gen-card-name { font-weight: 800; font-size: 0.86rem; color: var(--text); }
+    .gen-card-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Coverage Progress List */
+    .cov-row {
+      margin-bottom: 10px;
+    }
+
+    .cov-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* Battery Widget (Level 4B) */
+    .bess-panel {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .battery-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .battery-shell {
+      width: 110px;
+      height: 54px;
+      border: 3px solid var(--text);
+      border-radius: 10px;
+      padding: 4px;
+      position: relative;
+      background: #fff;
+    }
+
+    .battery-shell::after {
+      content: "";
+      position: absolute;
+      right: -9px;
+      top: 14px;
+      width: 6px;
+      height: 20px;
+      background: var(--text);
+      border-radius: 0 3px 3px 0;
+    }
+
+    .battery-level {
+      height: 100%;
+      border-radius: 5px;
+      background: var(--green);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--blue);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    /* Bottom Step Navigation */
+    .step-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      margin-top: 24px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .eng-only { display: none; }
+    body.mode-engineer .eng-only { display: block; }
+    body.mode-engineer .eng-only-inline { display: inline-flex; }
+    .eng-only-inline { display: none; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-2, .grid-2-eq, .bess-panel {
+        grid-template-columns: 1fr;
+      }
+      .stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid, .gen-grid {
+        grid-template-columns: 1fr;
+      }
+      .level-title {
+        font-size: 1.3rem;
+      }
+      .mode-btn {
+        font-size: 0.78rem;
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <div class="brand-title-row">
+            <span class="brand-title">Світлоярівка Smart Grid</span>
+            <span class="badge badge-ver">v0.6</span>
+            <span class="badge badge-safe">Синтетична модель: без реальних координат</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Режим відображення">
+        <button class="mode-btn active" data-mode="simple" id="btnModeSimple">
+          Для всіх (проста мова)
+        </button>
+        <button class="mode-btn" data-mode="engineer" id="btnModeEngineer">
+          Для інженерів (ПУЕ / алгоритми)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-LEVEL STEPPER -->
+  <div class="container stepper-wrap">
+    <nav class="stepper" aria-label="4 рівні вирішення задачі">
+      <button class="step-btn active" data-level="1">
+        <span class="step-num">1</span>
+        <span class="step-text">
+          <span class="step-kicker">Рівень 1</span>
+          <span class="step-label">Чому село гасне?</span>
+        </span>
+      </button>
+      <button class="step-btn" data-level="2">
+        <span class="step-num">2</span>
+        <span class="step-text">
+          <span class="step-kicker">Рівень 2</span>
+          <span class="step-label">Безпечні траси</span>
+        </span>
+      </button>
+      <button class="step-btn" data-level="3">
+        <span class="step-num">3</span>
+        <span class="step-text">
+          <span class="step-kicker">Рівень 3</span>
+          <span class="step-label">Пріоритети та економія</span>
+        </span>
+      </button>
+      <button class="step-btn" data-level="4">
+        <span class="step-num">4</span>
+        <span class="step-text">
+          <span class="step-kicker">Рівень 4</span>
+          <span class="step-label">Виживання і 24 год</span>
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- ==================== LEVEL 1 ==================== -->
+    <section class="level-section active" id="level1">
+      <div class="level-header">
+        <div>
+          <h1 class="level-title" id="l1Title">Рівень 1: Чому село гасне від одного обриву?</h1>
+          <p class="level-subtitle" id="l1Subtitle">
+            Натисніть кнопки нижче, щоб побачити різницю між старою повітряною лінією та автономною підземною мікромережею.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="btn-group">
+            <button class="btn btn-amber active" id="l1BtnOld">Стара мережа (до)</button>
+            <button class="btn btn-danger" id="l1BtnBreak">Розірвати зовнішню ЛЕП!</button>
+            <button class="btn btn-success" id="l1BtnSmart">Увімкнути Smart Grid (після)</button>
+          </div>
+
+          <div class="svg-box" id="l1SvgBox"></div>
+
+          <div class="obj-list" id="l1ObjList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="l1CardHeading">Що відбувається зараз?</span>
+            <span class="badge badge-amber" id="l1StateBadge">Ризик блекауту</span>
+          </div>
+          <p id="l1ExplainMain" style="color: var(--text-muted); font-size: 0.94rem;"></p>
+          <div class="info-box" id="l1ExplainBox"></div>
+
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="padding: 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);">
+              <div style="font-weight: 800; font-size: 0.88rem; margin-bottom: 4px;">Головна ідея проєкту</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);" id="l1IdeaText"></div>
+            </div>
+            <div style="padding: 12px; border-radius: 10px; background: var(--green-bg); border: 1px solid var(--green-border);">
+              <div style="font-weight: 800; font-size: 0.88rem; color: var(--green); margin-bottom: 4px;">Інформаційна безпека</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">
+                «Світлоярівка» є повністю синтетичною моделлю (1 x 1 км). У проєкті немає реальних координат чи схем діючих об'єктів енергетики.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 2 ==================== -->
+    <section class="level-section" id="level2">
+      <div class="level-header">
+        <div>
+          <h1 class="level-title" id="l2Title">Рівень 2: Як провести кабелі безпечно?</h1>
+          <p class="level-subtitle" id="l2Subtitle">
+            Порівняйте прямі лінії (через ставок і будинки) з розумним прокладанням підземних трас уздовж вулиць.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="l2Kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="btn-group">
+            <button class="btn btn-danger" id="l2BtnDirect">Навпростець (так не можна)</button>
+            <button class="btn btn-primary active" id="l2BtnAstar">Уздовж вулиць (розумний шлях)</button>
+          </div>
+          <div class="svg-box" id="l2SvgBox"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch-circle" style="background:#dc2626"></span> P1: Лікарня, Водоканал</span>
+            <span class="legend-item"><span class="swatch swatch-circle" style="background:#d97706"></span> P2: Ферма</span>
+            <span class="legend-item"><span class="swatch swatch-circle" style="background:#0284c7"></span> P3: Житло</span>
+            <span class="legend-item"><span class="swatch" style="background:#16a34a"></span> Локальні станції</span>
+            <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span> Вуличний коридор</span>
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span> Ставок</span>
+            <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Забудова</span>
+            <span class="legend-item"><span class="swatch" style="background:#b45309"></span> Яр</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="l2DetailTitle">Деталі маршруту</span>
+            <span class="badge badge-ver">Клікніть по мапі</span>
+          </div>
+          <div id="l2DetailContent" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+          <div class="info-box" id="l2ModeNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 3 ==================== -->
+    <section class="level-section" id="level3">
+      <div class="level-header">
+        <div>
+          <h1 class="level-title" id="l3Title">Рівень 3: Кого рятувати першим і як зекономити?</h1>
+          <p class="level-subtitle" id="l3Subtitle">
+            Порівняйте просте підключення до найближчої станції з глобальним розумним планом усієї мережі.
+          </p>
+        </div>
+      </div>
+
+      <!-- Priority traffic light -->
+      <div class="card" style="margin-bottom: 16px; padding: 14px 18px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="font-weight:800; font-size:0.9rem;">Світлофор пріоритетів живлення:</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="badge badge-red">1. Червоний (P1): Лікарня + Водоканал (60 кВт)</span>
+            <span class="badge badge-amber">2. Бурштиновий (P2): Фермерський комплекс (120 кВт)</span>
+            <span class="badge badge-ver">3. Синій (P3): Житлові сектори (230 кВт)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:12px;">
+            <div class="btn-group" style="margin-bottom:0;">
+              <button class="btn btn-amber btn-sm" id="l3BtnGreedy">Підключити до найближчого (базовий)</button>
+              <button class="btn btn-primary btn-sm active" id="l3BtnMcf">Оптимізувати всю мережу (розумний)</button>
+            </div>
+            <div class="btn-group" style="margin-bottom:0;">
+              <button class="btn btn-success btn-sm active" id="l3BtnNorm">Штатний день (100%)</button>
+              <button class="btn btn-danger btn-sm" id="l3BtnDef">Похмурий день (-50%)</button>
+            </div>
+          </div>
+
+          <div class="svg-box" id="l3SvgBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="l3CompHeading">Ефект розумного планування</span>
+            <span class="badge badge-safe" id="l3CompBadge">Оптимально</span>
+          </div>
+          <div id="l3CompBars"></div>
+          <div class="saving-banner" id="l3SavingBanner"></div>
+          <div class="info-box" id="l3ExplainBox"></div>
+        </div>
+      </div>
+
+      <!-- Engineer-only full table -->
+      <div class="card eng-only" style="margin-top: 16px;">
+        <div class="card-title">
+          <span>Інженерна таблиця підключень та розрахунку кабелів АВБбШв 0,4 кВ за ПУЕ</span>
+          <span class="badge badge-ver" id="l3TableBadge">Min-Cost Flow</span>
+        </div>
+        <div class="table-wrap" id="l3TableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 4 ==================== -->
+    <section class="level-section" id="level4">
+      <div class="level-header">
+        <div>
+          <h1 class="level-title" id="l4Title">Рівень 4: Чи витримає мережа аварію і ніч без сонця?</h1>
+          <p class="level-subtitle" id="l4Subtitle">
+            Спробуйте самі «зламати» станції на пульті виживання та прокрутіть 24 години роботи батарейки громади.
+          </p>
+        </div>
+      </div>
+
+      <!-- Block A: N-1 Survival Simulator -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-title">
+          <span id="l4aHeading">Блок А: Симулятор аварій (спробуй зламати мережу!)</span>
+          <div class="btn-group" style="margin-bottom:0;">
+            <button class="btn btn-success btn-sm active" id="l4BtnNormal">Штатний режим</button>
+            <button class="btn btn-danger btn-sm" id="l4BtnDef50">Дефіцит -50% (похмуро)</button>
+            <button class="btn btn-sm" id="l4BtnReset">Скинути все</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="gen-grid" id="l4GenGrid"></div>
+            <div class="svg-box" id="l4SvgBox"></div>
+          </div>
+
+          <div>
+            <div id="l4Verdict" style="padding:12px 14px; border-radius:10px; margin-bottom:14px; font-weight:700;"></div>
+            <div id="l4CovBars"></div>
+
+            <div style="margin-top: 16px;">
+              <div style="font-weight:800; font-size:0.9rem; margin-bottom:6px;" id="l4N1Title">
+                Автоматичний тест на виживання (відмова по 1 станції)
+              </div>
+              <div class="table-wrap" id="l4N1Table"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block B: 24h BESS Simulation -->
+      <div class="card">
+        <div class="card-title">
+          <span id="l4bHeading">Блок Б: 24 години життя громади та батарейка BESS (1200 кВт*год)</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;" id="l4bBadges"></div>
+        </div>
+
+        <div class="slider-row">
+          <button class="btn btn-primary btn-sm" id="l4PlayBtn">Запустити добу</button>
+          <strong class="mono" id="l4HourLabel" style="font-size:1.1rem; min-width:60px;">12:00</strong>
+          <input type="range" id="l4HourSlider" min="0" max="23" value="12" aria-label="Година доби">
+          <span style="font-size:0.82rem; color:var(--text-light);">Клікніть по графіку або пересуньте повзунок</span>
+        </div>
+
+        <div class="bess-panel">
+          <div class="battery-card" id="l4BatteryCard"></div>
+          <div class="svg-box" id="l4ChartBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prev / Next Navigation -->
+    <div class="step-footer-nav">
+      <button class="btn" id="btnPrevLevel">Назад</button>
+      <span id="stepCounter" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Рівень 1 із 4</span>
+      <button class="btn btn-primary active" id="btnNextLevel">Далі</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Світлоярівка Smart Grid (v0.6)</strong> - Автор: Даніїл Клєвцов-Ковтеба (ВСП «КФК ПІТБ ДДМА»)
+      </div>
+      <div>
+        Академія дослідників штучного інтелекту (АДШІ, ІІІ лабораторія) - Конкурс «Ідеї майбутнього - 2027»
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =====================================================================
+      // 1. EXACT MATHEMATICAL CORE (1-to-1 PORT OF smart_grid_optimizer.py v0.5)
+      // =====================================================================
+      const GRID_SIZE = 100;
+      const CELL_SIZE_M = 10.0;
+      const VOLTAGE_V = 400.0;
+      const COS_PHI = 0.90;
+      const GAMMA_AL = 34.4;
+      const X0_OHM_PER_M = 0.00008;
+
+      const ROAD_WEIGHT = 1.0;
+      const OFFROAD_WEIGHT = 1.65;
+      const ROAD_TRENCH_UAH_M = 750.0;
+      const OFFROAD_TRENCH_UAH_M = 1200.0;
+
+      const CABLE_CATALOG = [
+        [16, 75, 115.0],
+        [25, 95, 165.0],
+        [35, 115, 220.0],
+        [50, 140, 295.0],
+        [70, 170, 410.0],
+        [95, 205, 550.0],
+        [120, 235, 690.0],
+        [150, 265, 860.0],
+        [185, 300, 1080.0],
+        [240, 345, 1420.0]
+      ];
+
+      const CONSUMERS_BASE = [
+        { id: "C1", name: "Лікарня", coords: [15, 20], priority: 1, demand_kw: 35, profile: "critical" },
+        { id: "C2", name: "Водоканал", coords: [26, 32], priority: 1, demand_kw: 25, profile: "critical" },
+        { id: "C3", name: "Фермерський комплекс", coords: [85, 88], priority: 2, demand_kw: 120, profile: "agro" },
+        { id: "C4", name: "Житловий сектор (Центр)", coords: [42, 52], priority: 3, demand_kw: 140, profile: "residential" },
+        { id: "C5", name: "Житловий сектор (Південь)", coords: [36, 24], priority: 3, demand_kw: 90, profile: "residential" }
+      ];
+
+      const GENERATORS_BASE = [
+        { id: "G1", name: "Центральна СЕС + BESS", coords: [20, 24], capacity_kw: 110, type: "solar_bess" },
+        { id: "G2", name: "Біогазова станція", coords: [80, 84], capacity_kw: 130, type: "biogas" },
+        { id: "G3", name: "Вітрокластер (Північ)", coords: [64, 82], capacity_kw: 120, type: "wind" },
+        { id: "G4", name: "Розподілені СЕС (Дахи)", coords: [46, 46], capacity_kw: 180, type: "solar" }
+      ];
+
+      const OBSTACLES = [
+        { name: "Сільський ставок", rect: [43, 47, 45, 51], kind: "water" },
+        { name: "Господарські будівлі", rect: [17, 21, 18, 23], kind: "building" },
+        { name: "Яр і заболочена зона", rect: [81, 85, 83, 87], kind: "terrain" },
+        { name: "Центральна забудова", rect: [54, 58, 70, 72], kind: "building" },
+        { name: "Південний квартал", rect: [26, 22, 33, 27], kind: "building" }
+      ];
+
+      const ROAD_SEGMENTS = [
+        [12, 20, 48, 20],
+        [20, 20, 20, 54],
+        [20, 32, 48, 32],
+        [36, 20, 36, 54],
+        [20, 54, 86, 54],
+        [48, 20, 48, 82],
+        [48, 82, 86, 82],
+        [86, 54, 86, 90]
+      ];
+
+      const cellKey = (x, y) => x * 1000 + y;
+
+      function buildGridLayers(obstacles, roadSegments) {
+        const blocked = new Set();
+        for (const obs of obstacles) {
+          const [x1, y1, x2, y2] = obs.rect;
+          for (let x = x1; x <= x2; x++) {
+            for (let y = y1; y <= y2; y++) {
+              blocked.add(cellKey(x, y));
+            }
+          }
+        }
+        const roads = new Set();
+        for (const [x1, y1, x2, y2] of roadSegments) {
+          if (x1 === x2) {
+            const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            for (let y = minY; y <= maxY; y++) {
+              const k = cellKey(x1, y);
+              if (!blocked.has(k)) roads.add(k);
+            }
+          } else if (y1 === y2) {
+            const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+            for (let x = minX; x <= maxX; x++) {
+              const k = cellKey(x, y1);
+              if (!blocked.has(k)) roads.add(k);
+            }
+          }
+        }
+        return { blocked, roads };
+      }
+
+      // Binary Min-Heap for A*
+      class MinHeap {
+        constructor() { this.data = []; }
+        push(item) {
+          this.data.push(item);
+          this._up(this.data.length - 1);
+        }
+        pop() {
+          const top = this.data[0];
+          const last = this.data.pop();
+          if (this.data.length > 0) {
+            this.data[0] = last;
+            this._down(0);
+          }
+          return top;
+        }
+        get size() { return this.data.length; }
+        _up(i) {
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (this.data[i][0] < this.data[p][0]) {
+              [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+              i = p;
+            } else break;
+          }
+        }
+        _down(i) {
+          const n = this.data.length;
+          while (true) {
+            let l = (i << 1) + 1, r = l + 1, s = i;
+            if (l < n && this.data[l][0] < this.data[s][0]) s = l;
+            if (r < n && this.data[r][0] < this.data[s][0]) s = r;
+            if (s !== i) {
+              [this.data[i], this.data[s]] = [this.data[s], this.data[i]];
+              i = s;
+            } else break;
+          }
+        }
+      }
+
+      function weightedAstarRoute(start, goal, blocked, roads) {
+        const sk = cellKey(start[0], start[1]);
+        const gk = cellKey(goal[0], goal[1]);
+        if (sk === gk) {
+          return { path: [start], length_m: 0, road_m: 0, offroad_m: 0, weighted_cost: 0, trench_uah: 0 };
+        }
+        const heap = new MinHeap();
+        heap.push([0, 0, start[0], start[1]]);
+        const cameFrom = new Map();
+        const gScore = new Map();
+        gScore.set(sk, 0);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        while (heap.size > 0) {
+          const [, curG, cx, cy] = heap.pop();
+          const ck = cellKey(cx, cy);
+          if (curG > (gScore.get(ck) ?? Infinity) + 1e-9) continue;
+
+          if (ck === gk) {
+            const path = [[cx, cy]];
+            let cur = ck;
+            while (cameFrom.has(cur)) {
+              cur = cameFrom.get(cur);
+              path.push([Math.floor(cur / 1000), cur % 1000]);
+            }
+            path.reverse();
+            let roadSteps = 0, offroadSteps = 0;
+            for (let i = 1; i < path.length; i++) {
+              if (roads.has(cellKey(path[i][0], path[i][1]))) roadSteps++;
+              else offroadSteps++;
+            }
+            const road_m = roadSteps * CELL_SIZE_M;
+            const offroad_m = offroadSteps * CELL_SIZE_M;
+            const length_m = road_m + offroad_m;
+            const trench_uah = road_m * ROAD_TRENCH_UAH_M + offroad_m * OFFROAD_TRENCH_UAH_M;
+            return { path, length_m, road_m, offroad_m, weighted_cost: curG, trench_uah };
+          }
+
+          for (const [dx, dy] of dirs) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx > GRID_SIZE || ny < 0 || ny > GRID_SIZE) continue;
+            const nk = cellKey(nx, ny);
+            if (nk !== sk && nk !== gk && blocked.has(nk)) continue;
+            const stepW = roads.has(nk) ? ROAD_WEIGHT : OFFROAD_WEIGHT;
+            const tentG = curG + stepW;
+            if (tentG < (gScore.get(nk) ?? Infinity)) {
+              cameFrom.set(nk, ck);
+              gScore.set(nk, tentG);
+              const h = (Math.abs(nx - goal[0]) + Math.abs(ny - goal[1])) * ROAD_WEIGHT;
+              heap.push([tentG + h, tentG, nx, ny]);
+            }
+          }
+        }
+        return null;
+      }
+
+      function selectCableAndCalc(powerKw, routeInfo, maxDropPct = 5.0) {
+        const lengthM = routeInfo.length_m;
+        const trenchUah = routeInfo.trench_uah;
+        if (powerKw <= 0 || lengthM <= 0) {
+          return { cable_type: "-", current_a: 0, voltage_drop_pct: 0, capex_uah: 0 };
+        }
+        const tanPhi = Math.tan(Math.acos(COS_PHI));
+        const currentA = (powerKw * 1000.0) / (Math.sqrt(3.0) * VOLTAGE_V * COS_PHI);
+
+        for (const parallelLines of [1, 2]) {
+          const lineCurrent = currentA / parallelLines;
+          for (const [sectionMm2, maxAmp, cablePrice] of CABLE_CATALOG) {
+            if (maxAmp < lineCurrent) continue;
+            const rTotal = (lengthM / (GAMMA_AL * sectionMm2)) / parallelLines;
+            const xTotal = (X0_OHM_PER_M * lengthM) / parallelLines;
+            const pW = powerKw * 1000.0;
+            const qVar = pW * tanPhi;
+            const deltaUV = (pW * rTotal + qVar * xTotal) / VOLTAGE_V;
+            const deltaUPct = (deltaUV / VOLTAGE_V) * 100.0;
+            if (deltaUPct <= maxDropPct) {
+              const capex = lengthM * cablePrice * parallelLines + trenchUah;
+              const label = parallelLines === 1
+                ? `АВБбШв 4x${sectionMm2}`
+                : `2x(АВБбШв 4x${sectionMm2})`;
+              return { cable_type: label, current_a: currentA, voltage_drop_pct: deltaUPct, capex_uah: capex };
+            }
+          }
+        }
+        const rTotal = (lengthM / (GAMMA_AL * 240)) / 2.0;
+        const xTotal = (X0_OHM_PER_M * lengthM) / 2.0;
+        const pW = powerKw * 1000.0;
+        const deltaUPct = (((pW * rTotal + pW * tanPhi * xTotal) / VOLTAGE_V) / VOLTAGE_V) * 100.0;
+        return {
+          cable_type: "2x(АВБбШв 4x240) [реком. 10 кВ]",
+          current_a: currentA,
+          voltage_drop_pct: deltaUPct,
+          capex_uah: lengthM * 1420.0 * 2 + trenchUah
+        };
+      }
+
+      const GRID_LAYERS = buildGridLayers(OBSTACLES, ROAD_SEGMENTS);
+      const ROUTES_MAP = {};
+      for (const c of CONSUMERS_BASE) {
+        for (const g of GENERATORS_BASE) {
+          ROUTES_MAP[`${c.id}_${g.id}`] = weightedAstarRoute(c.coords, g.coords, GRID_LAYERS.blocked, GRID_LAYERS.roads);
+        }
+      }
+
+      function summarizeSolution(methodName, consumers, generators, connections) {
+        const totalDemand = consumers.reduce((s, c) => s + c.demand_kw, 0);
+        const totalSupplied = connections.reduce((s, c) => s + c.supplied_kw, 0);
+        const totalCapacity = generators.reduce((s, g) => s + g.initial_kw, 0);
+        const totalReserve = Math.round(generators.reduce((s, g) => s + g.remaining_kw, 0) * 10) / 10;
+
+        const p1Demand = consumers.filter(c => c.priority === 1).reduce((s, c) => s + c.demand_kw, 0);
+        const p1Supplied = connections.filter(c => c.priority === 1).reduce((s, c) => s + c.supplied_kw, 0);
+        const p2Demand = consumers.filter(c => c.priority === 2).reduce((s, c) => s + c.demand_kw, 0);
+        const p2Supplied = connections.filter(c => c.priority === 2).reduce((s, c) => s + c.supplied_kw, 0);
+
+        const totalLengthM = connections.reduce((s, c) => s + c.route.length_m, 0);
+        const totalRoadM = connections.reduce((s, c) => s + c.route.road_m, 0);
+        const totalCapexUah = connections.reduce((s, c) => s + c.capex_uah, 0);
+        const maxDu = connections.reduce((m, c) => Math.max(m, c.voltage_drop_pct), 0);
+        const roadSharePct = totalLengthM > 0 ? (totalRoadM / totalLengthM) * 100.0 : 0;
+
+        const perConsumer = {};
+        for (const c of consumers) {
+          perConsumer[c.id] = { name: c.name, priority: c.priority, demand_kw: c.demand_kw, supplied_kw: 0 };
+        }
+        for (const conn of connections) {
+          perConsumer[conn.consumer_id].supplied_kw += conn.supplied_kw;
+        }
+
+        return {
+          method: methodName,
+          consumers, generators, connections, perConsumer,
+          total_demand_kw: totalDemand,
+          total_supplied_kw: totalSupplied,
+          total_capacity_kw: totalCapacity,
+          total_reserve_kw: totalReserve,
+          overall_coverage_pct: totalDemand ? (totalSupplied / totalDemand) * 100.0 : 100.0,
+          p1_coverage_pct: p1Demand ? (p1Supplied / p1Demand) * 100.0 : 100.0,
+          p2_coverage_pct: p2Demand ? (p2Supplied / p2Demand) * 100.0 : 100.0,
+          total_length_m: totalLengthM,
+          road_share_pct: roadSharePct,
+          total_capex_uah: totalCapexUah,
+          max_voltage_drop_pct: maxDu
+        };
+      }
+
+      function solveGreedy(capacityFactor = 1.0, disabledIds = []) {
+        const disabled = new Set(disabledIds);
+        const consumers = CONSUMERS_BASE.map(c => ({ ...c }));
+        const generators = GENERATORS_BASE.map(g => {
+          const init = disabled.has(g.id) ? 0.0 : Math.round(g.capacity_kw * capacityFactor * 10) / 10;
+          return { ...g, initial_kw: init, remaining_kw: init };
+        });
+        const allowedDrop = (capacityFactor >= 0.99 && disabled.size === 0) ? 5.0 : 10.0;
+        const sortedConsumers = [...consumers].sort((a, b) => a.priority - b.priority || b.demand_kw - a.demand_kw);
+        const connections = [];
+
+        for (const c of sortedConsumers) {
+          let bestG = null, bestCost = Infinity;
+          for (const g of generators) {
+            if (g.remaining_kw >= c.demand_kw) {
+              const rt = ROUTES_MAP[`${c.id}_${g.id}`];
+              if (rt && rt.trench_uah < bestCost) {
+                bestCost = rt.trench_uah;
+                bestG = g;
+              }
+            }
+          }
+          if (bestG) {
+            const rt = ROUTES_MAP[`${c.id}_${bestG.id}`];
+            const elec = selectCableAndCalc(c.demand_kw, rt, allowedDrop);
+            bestG.remaining_kw = Math.round((bestG.remaining_kw - c.demand_kw) * 10) / 10;
+            connections.push({
+              consumer_id: c.id, consumer: c.name, priority: c.priority,
+              demand_kw: c.demand_kw, supplied_kw: c.demand_kw,
+              generator_id: bestG.id, generator: bestG.name, route: rt, ...elec
+            });
+          } else {
+            let remDemand = c.demand_kw;
+            const avail = generators.filter(g => g.remaining_kw > 0)
+              .sort((a, b) => ROUTES_MAP[`${c.id}_${a.id}`].trench_uah - ROUTES_MAP[`${c.id}_${b.id}`].trench_uah);
+            for (const g of avail) {
+              if (remDemand <= 0) break;
+              const take = Math.min(remDemand, g.remaining_kw);
+              const rt = ROUTES_MAP[`${c.id}_${g.id}`];
+              const elec = selectCableAndCalc(take, rt, allowedDrop);
+              g.remaining_kw = Math.round((g.remaining_kw - take) * 10) / 10;
+              remDemand = Math.round((remDemand - take) * 10) / 10;
+              connections.push({
+                consumer_id: c.id, consumer: c.name, priority: c.priority,
+                demand_kw: c.demand_kw, supplied_kw: take,
+                generator_id: g.id, generator: g.name, route: rt, ...elec
+              });
+            }
+          }
+        }
+        return summarizeSolution("Жадібний (v0.4)", consumers, generators, connections);
+      }
+
+      class MinCostFlowSolver {
+        constructor(n) {
+          this.n = n;
+          this.adj = Array.from({ length: n }, () => []);
+        }
+        addEdge(u, v, cap, cost) {
+          this.adj[u].push([v, this.adj[v].length, cap, cost, cap]);
+          this.adj[v].push([u, this.adj[u].length - 1, 0, -cost, 0]);
+        }
+        minCostMaxFlow(s, t) {
+          let totalFlow = 0, totalCost = 0;
+          const INF = 1e18;
+          while (true) {
+            const dist = new Array(this.n).fill(INF);
+            const parentV = new Array(this.n).fill(-1);
+            const parentE = new Array(this.n).fill(-1);
+            const inQ = new Array(this.n).fill(false);
+            dist[s] = 0;
+            const q = [s];
+            inQ[s] = true;
+            let head = 0;
+            while (head < q.length) {
+              const u = q[head++];
+              inQ[u] = false;
+              const edges = this.adj[u];
+              for (let idx = 0; idx < edges.length; idx++) {
+                const [v, , cap, cost] = edges[idx];
+                if (cap > 0 && dist[u] + cost < dist[v]) {
+                  dist[v] = dist[u] + cost;
+                  parentV[v] = u;
+                  parentE[v] = idx;
+                  if (!inQ[v]) { q.push(v); inQ[v] = true; }
+                }
+              }
+            }
+            if (dist[t] === INF) break;
+            let push = INF, cur = t;
+            while (cur !== s) {
+              const pv = parentV[cur], pe = parentE[cur];
+              push = Math.min(push, this.adj[pv][pe][2]);
+              cur = pv;
+            }
+            cur = t;
+            while (cur !== s) {
+              const pv = parentV[cur], pe = parentE[cur];
+              const rev = this.adj[pv][pe][1];
+              this.adj[pv][pe][2] -= push;
+              this.adj[cur][rev][2] += push;
+              cur = pv;
+            }
+            totalFlow += push;
+            totalCost += push * dist[t];
+          }
+          return { totalFlow, totalCost };
+        }
+      }
+
+      function solveMinCostFlow(capacityFactor = 1.0, disabledIds = []) {
+        const disabled = new Set(disabledIds);
+        const consumers = CONSUMERS_BASE.map(c => ({ ...c }));
+        const generators = GENERATORS_BASE.map(g => {
+          const init = disabled.has(g.id) ? 0.0 : Math.round(g.capacity_kw * capacityFactor * 10) / 10;
+          return { ...g, initial_kw: init, remaining_kw: init };
+        });
+        const allowedDrop = (capacityFactor >= 0.99 && disabled.size === 0) ? 5.0 : 10.0;
+
+        const ng = generators.length, nc = consumers.length;
+        const SRC = 0, GEN_START = 1, DEFICIT_NODE = 1 + ng, CONS_START = DEFICIT_NODE + 1, SNK = CONS_START + nc;
+        const solver = new MinCostFlowSolver(SNK + 1);
+        const totalDemandInt = consumers.reduce((s, c) => s + Math.round(c.demand_kw), 0);
+
+        for (let gi = 0; gi < ng; gi++) {
+          const cap = Math.round(generators[gi].initial_kw);
+          if (cap > 0) solver.addEdge(SRC, GEN_START + gi, cap, 0);
+        }
+        solver.addEdge(SRC, DEFICIT_NODE, totalDemandInt, 0);
+
+        const edgeLookup = new Map();
+        for (let gi = 0; gi < ng; gi++) {
+          for (let ci = 0; ci < nc; ci++) {
+            const rt = ROUTES_MAP[`${consumers[ci].id}_${generators[gi].id}`];
+            if (!rt) continue;
+            const unitCost = Math.round(rt.trench_uah / 100.0) + 1;
+            const edgeIdx = solver.adj[GEN_START + gi].length;
+            solver.addEdge(GEN_START + gi, CONS_START + ci, Math.round(consumers[ci].demand_kw), unitCost);
+            edgeLookup.set(`${gi}_${ci}`, edgeIdx);
+          }
+        }
+
+        const unmetPenalty = { 1: 1e10, 2: 1e7, 3: 1e4 };
+        for (let ci = 0; ci < nc; ci++) {
+          const dem = Math.round(consumers[ci].demand_kw);
+          solver.addEdge(DEFICIT_NODE, CONS_START + ci, dem, unmetPenalty[consumers[ci].priority]);
+          solver.addEdge(CONS_START + ci, SNK, dem, 0);
+        }
+
+        solver.minCostMaxFlow(SRC, SNK);
+
+        const connections = [];
+        for (const [key, edgeIdx] of edgeLookup.entries()) {
+          const [gi, ci] = key.split("_").map(Number);
+          const edge = solver.adj[GEN_START + gi][edgeIdx];
+          const sentKw = edge[4] - edge[2];
+          if (sentKw > 0) {
+            const g = generators[gi], c = consumers[ci];
+            const rt = ROUTES_MAP[`${c.id}_${g.id}`];
+            const elec = selectCableAndCalc(sentKw, rt, allowedDrop);
+            g.remaining_kw = Math.round((g.remaining_kw - sentKw) * 10) / 10;
+            connections.push({
+              consumer_id: c.id, consumer: c.name, priority: c.priority,
+              demand_kw: c.demand_kw, supplied_kw: sentKw,
+              generator_id: g.id, generator: g.name, route: rt, ...elec
+            });
+          }
+        }
+        connections.sort((a, b) => a.priority - b.priority || a.consumer_id.localeCompare(b.consumer_id) || b.supplied_kw - a.supplied_kw);
+        return summarizeSolution("Min-Cost Flow (v0.5)", consumers, generators, connections);
+      }
+
+      function run24hSimulation() {
+        const solarCf = [0.00, 0.00, 0.00, 0.00, 0.00, 0.05, 0.18, 0.38, 0.58, 0.76, 0.88, 0.96, 1.00, 0.96, 0.86, 0.70, 0.48, 0.24, 0.06, 0.00, 0.00, 0.00, 0.00, 0.00];
+        const windCf = [0.46, 0.48, 0.48, 0.45, 0.44, 0.42, 0.40, 0.38, 0.38, 0.40, 0.42, 0.44, 0.46, 0.48, 0.50, 0.50, 0.52, 0.56, 0.58, 0.58, 0.55, 0.52, 0.48, 0.45];
+        const biogasCf = new Array(24).fill(0.85);
+        const loadProfiles = {
+          critical: [0.78, 0.76, 0.75, 0.75, 0.78, 0.82, 0.88, 0.94, 0.98, 1.00, 1.00, 0.98, 0.96, 0.96, 0.98, 1.00, 0.98, 0.95, 0.92, 0.88, 0.85, 0.82, 0.80, 0.78],
+          agro: [0.40, 0.38, 0.38, 0.42, 0.60, 0.85, 0.95, 0.90, 0.80, 0.75, 0.72, 0.70, 0.70, 0.74, 0.78, 0.85, 0.96, 1.00, 0.92, 0.75, 0.58, 0.48, 0.44, 0.40],
+          residential: [0.35, 0.30, 0.28, 0.28, 0.32, 0.45, 0.65, 0.80, 0.72, 0.58, 0.52, 0.50, 0.52, 0.54, 0.58, 0.65, 0.78, 0.92, 1.00, 0.96, 0.86, 0.70, 0.52, 0.40]
+        };
+
+        const bessCap = 1200.0, minSoc = 0.15, maxSoc = 0.95, maxPow = 220.0, etaCh = 0.95, etaDis = 0.95;
+        let energyKwh = bessCap * 0.50;
+
+        const capSolar = GENERATORS_BASE.filter(g => g.type === "solar" || g.type === "solar_bess").reduce((s, g) => s + g.capacity_kw, 0);
+        const capWind = GENERATORS_BASE.filter(g => g.type === "wind").reduce((s, g) => s + g.capacity_kw, 0);
+        const capBiogas = GENERATORS_BASE.filter(g => g.type === "biogas").reduce((s, g) => s + g.capacity_kw, 0);
+
+        const hours = [];
+        for (let h = 0; h < 24; h++) {
+          const pSolar = capSolar * solarCf[h];
+          const pWind = capWind * windCf[h];
+          const pBiogas = capBiogas * biogasCf[h];
+          const pGen = pSolar + pWind + pBiogas;
+
+          const p1 = CONSUMERS_BASE.filter(c => c.priority === 1).reduce((s, c) => s + c.demand_kw * loadProfiles[c.profile][h], 0);
+          const p2 = CONSUMERS_BASE.filter(c => c.priority === 2).reduce((s, c) => s + c.demand_kw * loadProfiles[c.profile][h], 0);
+          const p3 = CONSUMERS_BASE.filter(c => c.priority === 3).reduce((s, c) => s + c.demand_kw * loadProfiles[c.profile][h], 0);
+          const pLoad = p1 + p2 + p3;
+
+          const net = pGen - pLoad;
+          let bessKw = 0, curtailKw = 0, shedKw = 0;
+          if (net >= 0) {
+            const headroom = bessCap * maxSoc - energyKwh;
+            const maxCh = Math.max(0, Math.min(net, maxPow, headroom / etaCh));
+            energyKwh += maxCh * etaCh;
+            bessKw = -maxCh;
+            curtailKw = net - maxCh;
+          } else {
+            const def = -net;
+            const avail = energyKwh - bessCap * minSoc;
+            const maxDis = Math.max(0, Math.min(def, maxPow, avail * etaDis));
+            energyKwh -= maxDis / etaDis;
+            bessKw = maxDis;
+            shedKw = Math.max(0, def - maxDis);
+          }
+          const socPct = (energyKwh / bessCap) * 100.0;
+          const p1Safe = (pGen + Math.max(0, bessKw)) >= p1 - 1e-6;
+          hours.push({
+            hour: h, solar_kw: pSolar, wind_kw: pWind, biogas_kw: pBiogas,
+            gen_total_kw: pGen, load_total_kw: pLoad, load_p1_kw: p1,
+            bess_kw: bessKw, soc_pct: socPct, curtail_kw: curtailKw, shed_kw: shedKw, p1_safe: p1Safe
+          });
+        }
+        return {
+          hours,
+          bess_capacity_kwh: bessCap,
+          min_soc_pct: Math.min(...hours.map(x => x.soc_pct)),
+          max_soc_pct: Math.max(...hours.map(x => x.soc_pct)),
+          total_load_kwh: hours.reduce((s, x) => s + x.load_total_kw, 0),
+          total_gen_kwh: hours.reduce((s, x) => s + x.gen_total_kw, 0),
+          total_shed_kwh: hours.reduce((s, x) => s + x.shed_kw, 0),
+          p1_uptime_hours: hours.filter(x => x.p1_safe).length
+        };
+      }
+
+      // Check collisions along a straight line segment against blocked cells
+      function checkDirectCollisions(p1, p2) {
+        const steps = 120;
+        const hits = [];
+        const seen = new Set();
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const x = Math.round(p1[0] + (p2[0] - p1[0]) * t);
+          const y = Math.round(p1[1] + (p2[1] - p1[1]) * t);
+          const k = cellKey(x, y);
+          if (GRID_LAYERS.blocked.has(k) && !seen.has(k)) {
+            seen.add(k);
+            hits.push([x, y]);
+          }
+        }
+        return hits;
+      }
+
+      // Precompute baseline solutions
+      const SOL_MCF_NORM = solveMinCostFlow(1.0, []);
+      const SOL_GREEDY_NORM = solveGreedy(1.0, []);
+      const SOL_MCF_DEF = solveMinCostFlow(0.5, []);
+      const SOL_GREEDY_DEF = solveGreedy(0.5, []);
+      const N1_AUDIT = GENERATORS_BASE.map(g => {
+        const res = solveMinCostFlow(1.0, [g.id]);
+        return {
+          id: g.id, name: g.name, lost_kw: g.capacity_kw,
+          p1_pct: res.p1_coverage_pct, overall_pct: res.overall_coverage_pct,
+          max_du: res.max_voltage_drop_pct, passed: res.p1_coverage_pct >= 99.9
+        };
+      });
+      const SIM_24H = run24hSimulation();
+
+      // =====================================================================
+      // 2. APPLICATION STATE
+      // =====================================================================
+      const state = {
+        mode: "simple", // "simple" | "engineer"
+        level: 1,       // 1..4
+        l1State: "old", // "old" | "break" | "smart"
+        l2RouteMode: "astar", // "direct" | "astar"
+        l2SelectedCid: "C1",
+        l3Algo: "mcf",  // "greedy" | "mcf"
+        l3Cond: "norm", // "norm" | "def"
+        l4CapFactor: 1.0,
+        l4Disabled: new Set(),
+        l4Hour: 12,
+        l4Playing: false,
+        l4Timer: null
+      };
+
+      const fmtNum = (n, dec = 0) => n.toLocaleString("uk-UA", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+      // =====================================================================
+      // 3. SHARED SVG MAP RENDERER (Levels 2, 3, 4)
+      // =====================================================================
+      function renderGridMapSvg(result, opts = {}) {
+        const W = 680, H = 560, padL = 44, padT = 22, mapS = 500;
+        const scale = mapS / GRID_SIZE;
+        const toPx = (x, y) => [padL + x * scale, padT + (GRID_SIZE - y) * scale];
+        const routeColors = { 1: "#dc2626", 2: "#d97706", 3: "#0284c7" };
+        const obsStyles = {
+          water: { fill: "#bae6fd", stroke: "#0284c7", label: "Ставок" },
+          building: { fill: "#cbd5e1", stroke: "#64748b", label: "Забудова" },
+          terrain: { fill: "#fed7aa", stroke: "#b45309", label: "Яр" }
+        };
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect width="${W}" height="${H}" fill="#f8fafc"/>`;
+        svg += `<rect x="${padL}" y="${padT}" width="${mapS}" height="${mapS}" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+        // Grid lines
+        for (let step = 0; step <= GRID_SIZE; step += 20) {
+          const [xPx] = toPx(step, 0);
+          const [, yPx] = toPx(0, step);
+          svg += `<line x1="${xPx}" y1="${padT}" x2="${xPx}" y2="${padT + mapS}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>`;
+          svg += `<line x1="${padL}" y1="${yPx}" x2="${padL + mapS}" y2="${yPx}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${xPx}" y="${padT + mapS + 18}" fill="#64748b" font-size="11" text-anchor="middle">${step * 10} м</text>`;
+          svg += `<text x="${padL - 8}" y="${yPx + 4}" fill="#64748b" font-size="11" text-anchor="end">${step * 10}</text>`;
+        }
+
+        // Roads
+        for (const [x1, y1, x2, y2] of ROAD_SEGMENTS) {
+          const [px1, py1] = toPx(x1, y1);
+          const [px2, py2] = toPx(x2, y2);
+          svg += `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>`;
+          svg += `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,5"/>`;
+        }
+
+        // Obstacles
+        for (const obs of OBSTACLES) {
+          const [x1, y1, x2, y2] = obs.rect;
+          const [px1, pyBot] = toPx(x1, y1);
+          const [px2, pyTop] = toPx(x2 + 1, y2 + 1);
+          const w = Math.max(px2 - px1, 10), h = Math.max(pyBot - pyTop, 10);
+          const st = obsStyles[obs.kind];
+          svg += `<rect x="${px1}" y="${pyTop}" width="${w}" height="${h}" rx="4" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.3"/>`;
+          if (w > 24 || h > 24) {
+            svg += `<text x="${px1 + w / 2}" y="${pyTop + h / 2 + 4}" fill="${st.stroke}" font-size="10" font-weight="700" text-anchor="middle">${st.label}</text>`;
+          }
+        }
+
+        // Routes
+        const offsets = [-2.5, 2.5, 0, -4, 4, 1.5];
+        if (opts.directMode) {
+          let totalCollisions = 0;
+          result.connections.forEach((conn, idx) => {
+            const c = CONSUMERS_BASE.find(x => x.id === conn.consumer_id);
+            const g = GENERATORS_BASE.find(x => x.id === conn.generator_id);
+            const [cx, cy] = toPx(c.coords[0], c.coords[1]);
+            const [gx, gy] = toPx(g.coords[0], g.coords[1]);
+            const hits = checkDirectCollisions(c.coords, g.coords);
+            totalCollisions += hits.length;
+            const col = hits.length > 0 ? "#dc2626" : "#64748b";
+            svg += `<line x1="${gx}" y1="${gy}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="2.6" stroke-dasharray="6,5" opacity="0.85"/>`;
+            if (hits.length > 0) {
+              const mid = hits[Math.floor(hits.length / 2)];
+              const [hx, hy] = toPx(mid[0], mid[1]);
+              svg += `<circle cx="${hx}" cy="${hy}" r="9" fill="#dc2626" stroke="#fff" stroke-width="2"/>`;
+              svg += `<text x="${hx}" y="${hy + 4}" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">!</text>`;
+            }
+          });
+        } else {
+          result.connections.forEach((conn, idx) => {
+            const off = offsets[idx % offsets.length];
+            const pts = conn.route.path.map(([x, y]) => {
+              const [px, py] = toPx(x, y);
+              return `${(px + off).toFixed(1)},${(py + off).toFixed(1)}`;
+            }).join(" ");
+            const col = routeColors[conn.priority] || "#7c3aed";
+            const isSel = opts.selectedCid && opts.selectedCid === conn.consumer_id;
+            const sw = isSel ? 4.8 : 3.0;
+            const dash = conn.supplied_kw < conn.demand_kw - 0.1 ? 'stroke-dasharray="6,4"' : "";
+            const cls = opts.clickable ? 'style="cursor:pointer"' : "";
+            svg += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash} stroke-linecap="round" stroke-linejoin="round" opacity="${isSel ? 1 : 0.85}" data-cid="${conn.consumer_id}" ${cls}/>`;
+          });
+        }
+
+        // Generators
+        const genOffsets = {
+          G1: { anchor: "start", dx: 12, dy: 4 },
+          G2: { anchor: "end", dx: -12, dy: 16 },
+          G3: { anchor: "end", dx: -12, dy: -8 },
+          G4: { anchor: "start", dx: 12, dy: 14 }
+        };
+        for (const g of result.generators) {
+          const [gx, gy] = toPx(g.coords[0], g.coords[1]);
+          const active = g.initial_kw > 0;
+          const fill = active ? "#16a34a" : "#94a3b8";
+          svg += `<rect x="${gx - 8}" y="${gy - 8}" width="16" height="16" rx="4" fill="${fill}" stroke="#ffffff" stroke-width="2"/>`;
+          if (!active) {
+            svg += `<line x1="${gx - 6}" y1="${gy - 6}" x2="${gx + 6}" y2="${gy + 6}" stroke="#dc2626" stroke-width="2.5"/>`;
+            svg += `<line x1="${gx + 6}" y1="${gy - 6}" x2="${gx - 6}" y2="${gy + 6}" stroke="#dc2626" stroke-width="2.5"/>`;
+          }
+          const lo = genOffsets[g.id];
+          const shortName = g.id === "G1" ? "G1 СЕС+BESS" : g.id === "G2" ? "G2 Біогаз" : g.id === "G3" ? "G3 Вітер" : "G4 Дахові СЕС";
+          const txt = active ? `${shortName} (${g.initial_kw} кВт)` : `${shortName} (ВИМК)`;
+          svg += `<text x="${gx + lo.dx}" y="${gy + lo.dy}" fill="${active ? "#15803d" : "#dc2626"}" font-size="11" font-weight="700" text-anchor="${lo.anchor}">${txt}</text>`;
+        }
+
+        // Consumers
+        const consOffsets = {
+          C1: { anchor: "start", dx: -10, dy: 22 },
+          C2: { anchor: "start", dx: 12, dy: -6 },
+          C3: { anchor: "end", dx: -12, dy: -8 },
+          C4: { anchor: "end", dx: -12, dy: -6 },
+          C5: { anchor: "start", dx: 12, dy: 16 }
+        };
+        for (const c of result.consumers) {
+          const [cx, cy] = toPx(c.coords[0], c.coords[1]);
+          const sup = result.perConsumer[c.id].supplied_kw;
+          const col = routeColors[c.priority];
+          const isSel = opts.selectedCid && opts.selectedCid === c.id;
+          const cls = opts.clickable ? 'style="cursor:pointer"' : "";
+          if (isSel) {
+            svg += `<circle cx="${cx}" cy="${cy}" r="14" fill="${col}" opacity="0.22"/>`;
+          }
+          svg += `<circle cx="${cx}" cy="${cy}" r="8" fill="${col}" stroke="#ffffff" stroke-width="2.2" data-cid="${c.id}" ${cls}/>`;
+          const lo = consOffsets[c.id];
+          const shortC = c.id === "C4" ? "Житло (Центр)" : c.id === "C5" ? "Житло (Південь)" : c.id === "C3" ? "Ферма" : c.name;
+          svg += `<text x="${cx + lo.dx}" y="${cy + lo.dy}" fill="#0f172a" font-size="11.5" font-weight="800" text-anchor="${lo.anchor}" data-cid="${c.id}" ${cls}>${shortC} (${sup}/${c.demand_kw})</text>`;
+        }
+
+        svg += `</svg>`;
+        return svg;
+      }
+
+      // =====================================================================
+      // 4. RENDER LEVEL 1 (PROBLEM SCENE)
+      // =====================================================================
+      function renderLevel1() {
+        const eng = state.mode === "engineer";
+        const st = state.l1State;
+
+        document.getElementById("l1BtnOld").classList.toggle("active", st === "old");
+        document.getElementById("l1BtnBreak").classList.toggle("active", st === "break");
+        document.getElementById("l1BtnSmart").classList.toggle("active", st === "smart");
+
+        const bgScene = st === "break" ? "#1e293b" : "#f0f9ff";
+        const skyText = st === "break" ? "#f8fafc" : "#0f172a";
+        const lineCol = st === "old" ? "#d97706" : st === "break" ? "#dc2626" : "#94a3b8";
+        const nodeActive = st !== "break";
+
+        let svg = `<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect width="640" height="310" fill="${bgScene}"/>`;
+        svg += `<rect x="0" y="210" width="640" height="100" fill="${st === "break" ? "#0f172a" : "#dcfce7"}"/>`;
+
+        // External Substation
+        svg += `<rect x="22" y="135" width="76" height="75" rx="8" fill="${st === "smart" ? "#cbd5e1" : "#475569"}" stroke="#fff" stroke-width="2"/>`;
+        svg += `<text x="60" y="168" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Зовнішня</text>`;
+        svg += `<text x="60" y="183" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">підстанція</text>`;
+
+        // Overhead Line
+        if (st === "old") {
+          svg += `<line x1="98" y1="150" x2="590" y2="150" stroke="${lineCol}" stroke-width="4"/>`;
+          svg += `<text x="340" y="138" fill="#b45309" font-size="11" font-weight="800" text-anchor="middle">Єдина повітряна ЛЕП (радіальна схема)</text>`;
+        } else if (st === "break") {
+          svg += `<line x1="98" y1="150" x2="180" y2="150" stroke="#dc2626" stroke-width="4"/>`;
+          svg += `<line x1="225" y1="150" x2="590" y2="150" stroke="#64748b" stroke-width="3" stroke-dasharray="6,6"/>`;
+          svg += `<circle cx="202" cy="150" r="18" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>`;
+          svg += `<text x="202" y="156" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">X</text>`;
+          svg += `<text x="202" y="122" fill="#fca5a5" font-size="12" font-weight="800" text-anchor="middle">ОБРИВ МАГІСТРАЛІ!</text>`;
+        } else {
+          svg += `<line x1="98" y1="150" x2="155" y2="150" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4,4"/>`;
+          svg += `<text x="128" y="138" fill="#64748b" font-size="10" font-weight="700" text-anchor="middle">Від'єднано</text>`;
+          // Underground Smart Grid Bus
+          svg += `<line x1="175" y1="242" x2="585" y2="242" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>`;
+          svg += `<text x="380" y="264" fill="#0369a1" font-size="11.5" font-weight="800" text-anchor="middle">Захищені підземні кабелі + 4 локальні джерела ВДЕ</text>`;
+        }
+
+        // Village Objects
+        const objs = [
+          { x: 185, name: "Лікарня", p: "P1", col: "#dc2626" },
+          { x: 280, name: "Водоканал", p: "P1", col: "#dc2626" },
+          { x: 375, name: "Ферма", p: "P2", col: "#d97706" },
+          { x: 470, name: "Центр", p: "P3", col: "#0284c7" },
+          { x: 565, name: "Південь", p: "P3", col: "#0284c7" }
+        ];
+
+        for (const o of objs) {
+          if (st === "old") {
+            svg += `<line x1="${o.x}" y1="150" x2="${o.x}" y2="178" stroke="#d97706" stroke-width="2.5"/>`;
+          } else if (st === "smart") {
+            svg += `<line x1="${o.x}" y1="210" x2="${o.x}" y2="242" stroke="#0284c7" stroke-width="3"/>`;
+          }
+          const boxFill = !nodeActive ? "#334155" : "#ffffff";
+          const boxStroke = !nodeActive ? "#dc2626" : (st === "smart" ? "#16a34a" : o.col);
+          svg += `<rect x="${o.x - 36}" y="178" width="72" height="44" rx="8" fill="${boxFill}" stroke="${boxStroke}" stroke-width="2.2"/>`;
+          svg += `<text x="${o.x}" y="198" fill="${!nodeActive ? "#fca5a5" : "#0f172a"}" font-size="10.5" font-weight="800" text-anchor="middle">${o.name}</text>`;
+          svg += `<text x="${o.x}" y="213" fill="${!nodeActive ? "#ef4444" : "#16a34a"}" font-size="9.5" font-weight="700" text-anchor="middle">${!nodeActive ? "0% СВІТЛА" : "100% ОК"}</text>`;
+        }
+
+        // Local sources in Smart Grid mode
+        if (st === "smart") {
+          const srcs = [
+            { x: 215, label: "СЕС+BESS" },
+            { x: 330, label: "Дахові СЕС" },
+            { x: 445, label: "Вітер" },
+            { x: 545, label: "Біогаз" }
+          ];
+          for (const s of srcs) {
+            svg += `<rect x="${s.x - 34}" y="274" width="68" height="24" rx="6" fill="#16a34a"/>`;
+            svg += `<text x="${s.x}" y="290" fill="#fff" font-size="9.5" font-weight="800" text-anchor="middle">${s.label}</text>`;
+            svg += `<line x1="${s.x}" y1="242" x2="${s.x}" y2="274" stroke="#16a34a" stroke-width="2.5"/>`;
+          }
+        }
+
+        svg += `<text x="22" y="34" fill="${skyText}" font-size="15" font-weight="800">${
+          st === "old" ? "Сценарій ДО: залежність від однієї лінії" :
+          st === "break" ? "АВАРІЯ: повний блекаут громади!" :
+          "Сценарій ПІСЛЯ: автономна мікромережа (острівний режим)"
+        }</text>`;
+        svg += `</svg>`;
+        document.getElementById("l1SvgBox").innerHTML = svg;
+
+        // Object status cards
+        const listHtml = CONSUMERS_BASE.map(c => {
+          const cls = st === "break" ? "off" : (st === "smart" ? "ok" : "warn");
+          const statusTxt = st === "break" ? "Знеструмлено (0%)" : (st === "smart" ? "Автономне живлення (100%)" : "Працює, але вразливе");
+          return `<div class="obj-item ${cls}">
+            <span class="obj-name">${c.name} (${c.demand_kw} кВт)</span>
+            <span class="obj-status">${statusTxt}</span>
+          </div>`;
+        }).join("");
+        document.getElementById("l1ObjList").innerHTML = listHtml;
+
+        // Right card explanation
+        const badge = document.getElementById("l1StateBadge");
+        const mainP = document.getElementById("l1ExplainMain");
+        const box = document.getElementById("l1ExplainBox");
+        const idea = document.getElementById("l1IdeaText");
+
+        if (st === "old") {
+          badge.className = "badge badge-amber";
+          badge.textContent = "Одна точка відмови";
+          mainP.textContent = eng
+            ? "Класична радіальна топологія повітряної ЛЕП від єдиної магістральної підстанції має низьку структурну надійність та підвищені втрати напруги на протяжних ділянках."
+            : "Уся громада живиться від однієї довгої повітряної лінії. Поки погода спокійна, світло є, але система не має жодного запасу міцності.";
+          box.innerHTML = "<strong>Спробуйте натиснути «Розірвати зовнішню ЛЕП!»</strong>, щоб побачити, що станеться під час негоди чи обстрілу.";
+        } else if (st === "break") {
+          badge.className = "badge badge-red";
+          badge.textContent = "Блекаут: 0% покриття";
+          mainP.textContent = eng
+            ? "Пошкодження магістральної ділянки ЛЕП призводить до миттєвої втрати живлення всіх 5 кластерів (410 кВт), включно з об'єктами 1-ї категорії надійності (Лікарня, Водоканал)."
+            : "Один обрив - і все село в темряві. Зупиняються насоси водоканалу, знеструмлюється лікарня та системи життєзабезпечення на фермі.";
+          box.innerHTML = "<strong>Рішення:</strong> натисніть «Увімкнути Smart Grid (після)», щоб перевести громаду на власну генерацію та підземні кабелі.";
+        } else {
+          badge.className = "badge badge-safe";
+          badge.textContent = "Автономність 100%";
+          mainP.textContent = eng
+            ? "Децентралізована мікромережа (540 кВт генерації + 1200 кВт*год BESS) переходить в острівний режим із підземними кабельними лініями АВБбШв 0,4 кВ, забезпечуючи 100% покриття 410 кВт навантаження."
+            : "Зовнішня лінія більше не є критичною. Чотири локальні станції (сонце, вітер, біогаз і батарея) подають енергію під землею - світло є в усіх 5 об'єктах.";
+          box.innerHTML = "<strong>Переходьте на Рівень 2</strong>, щоб побачити, як алгоритм прокладає підземні кабелі в обхід ставка та будівель.";
+        }
+
+        idea.textContent = eng
+          ? "Зв'язка доступного цифрового двійника (TheoTown) та оптимізатора на чистому Python 3 / JS: зважений граф A*, Min-Cost Flow, розрахунок кабелів за ПУЕ, аудит N-1 і 24-год BESS."
+          : "Зробити складне енергетичне планування доступним для кожної громади на звичайному ноутбуці без дорогих ліцензій.";
+      }
+
+      // =====================================================================
+      // 5. RENDER LEVEL 2 (SAFE ROUTES & OBSTACLES)
+      // =====================================================================
+      function renderLevel2() {
+        const eng = state.mode === "engineer";
+        const direct = state.l2RouteMode === "direct";
+        document.getElementById("l2BtnDirect").classList.toggle("active", direct);
+        document.getElementById("l2BtnAstar").classList.toggle("active", !direct);
+
+        document.getElementById("l2Title").textContent = eng
+          ? "Рівень 2: Зважений граф вулиць та маршрутизація A*"
+          : "Рівень 2: Як провести кабелі безпечно?";
+        document.getElementById("l2Subtitle").textContent = eng
+          ? "Сітка 100x100 (10 м/клітинка): вага кроку по дорозі 1.0 (750 грн/м), по ґрунту 1.65 (1200 грн/м), обхід 5 непрохідних зон."
+          : "Порівняйте прямі лінії (через ставок і будинки) з розумним прокладанням підземних трас уздовж вулиць.";
+
+        let directCollisions = 0;
+        SOL_MCF_NORM.connections.forEach(conn => {
+          const c = CONSUMERS_BASE.find(x => x.id === conn.consumer_id);
+          const g = GENERATORS_BASE.find(x => x.id === conn.generator_id);
+          if (checkDirectCollisions(c.coords, g.coords).length > 0) directCollisions++;
+        });
+
+        document.getElementById("l2Kpis").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">${eng ? "Сумарна довжина трас A*" : "Довжина підземних трас"}</div>
+            <div class="kpi-value">${fmtNum(SOL_MCF_NORM.total_length_m)} м</div>
+            <div class="kpi-note">${eng ? "Min-Cost Flow (штатний режим)" : "Усі 5 об'єктів заживлено"}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">${eng ? "Частка дорожніх коридорів" : "Прокладено вздовж вулиць"}</div>
+            <div class="kpi-value" style="color:var(--blue)">${direct ? "0%" : fmtNum(SOL_MCF_NORM.road_share_pct, 1) + "%"}</div>
+            <div class="kpi-note">${direct ? "Прямі лінії ігнорують вулиці" : "Дешевші та простіші траншеї"}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Перешкоди на мапі</div>
+            <div class="kpi-value" style="color:${direct ? "var(--red)" : "var(--green)"}">${direct ? directCollisions + " зіткнення" : "5 із 5 обійдено"}</div>
+            <div class="kpi-note">${direct ? "Перетин ставка та будівель!" : "0 зіткнень із перешкодами"}</div>
+          </div>
+        `;
+
+        const svgBox = document.getElementById("l2SvgBox");
+        svgBox.innerHTML = renderGridMapSvg(SOL_MCF_NORM, {
+          directMode: direct,
+          clickable: true,
+          selectedCid: state.l2SelectedCid
+        });
+
+        svgBox.querySelectorAll("[data-cid]").forEach(el => {
+          el.addEventListener("click", () => {
+            state.l2SelectedCid = el.getAttribute("data-cid");
+            renderLevel2();
+          });
+        });
+
+        // Details card
+        const conns = SOL_MCF_NORM.connections.filter(x => x.consumer_id === state.l2SelectedCid);
+        const cons = CONSUMERS_BASE.find(x => x.id === state.l2SelectedCid);
+        let detHtml = `<div style="margin-bottom:10px;"><strong>Об'єкт:</strong> ${cons.name} (${cons.demand_kw} кВт, пріоритет P${cons.priority})</div>`;
+        for (const conn of conns) {
+          detHtml += `
+            <div style="padding:12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px;">
+              <div><strong>Джерело живлення:</strong> ${conn.generator} (${conn.supplied_kw} кВт)</div>
+              <div><strong>Довжина траси:</strong> ${fmtNum(conn.route.length_m)} м (по дорозі: ${fmtNum(conn.route.road_m)} м, по ґрунту: ${fmtNum(conn.route.offroad_m)} м)</div>
+              ${eng ? `
+                <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border-strong);" class="mono">
+                  Кабель: ${conn.cable_type}<br>
+                  Струм: ${fmtNum(conn.current_a, 1)} А | Втрати dU: ${fmtNum(conn.voltage_drop_pct, 2)}%<br>
+                  CAPEX ділянки: ${fmtNum(conn.capex_uah)} грн
+                </div>
+              ` : `
+                <div style="margin-top:4px; color:var(--green); font-weight:700;">
+                  Статус: напруга в нормі, перешкоди обійдено
+                </div>
+              `}
+            </div>
+          `;
+        }
+        document.getElementById("l2DetailContent").innerHTML = detHtml;
+
+        document.getElementById("l2ModeNote").innerHTML = eng
+          ? "<strong>Інженерна примітка:</strong> алгоритм A* мінімізує зважену вартість траншеї (750 грн/м вздовж вулиці проти 1200 грн/м по ґрунту), тому автоматично «прилипає» до дорожніх коридорів."
+          : "<strong>Чому це важливо:</strong> копати траншею вздовж існуючої дороги значно дешевше й безпечніше, ніж перетинати приватні ділянки, ставок чи яр.";
+      }
+
+      // =====================================================================
+      // 6. RENDER LEVEL 3 (PRIORITIES & OPTIMIZATION)
+      // =====================================================================
+      function renderLevel3() {
+        const eng = state.mode === "engineer";
+        const isMcf = state.l3Algo === "mcf";
+        const isNorm = state.l3Cond === "norm";
+
+        document.getElementById("l3BtnGreedy").classList.toggle("active", !isMcf);
+        document.getElementById("l3BtnMcf").classList.toggle("active", isMcf);
+        document.getElementById("l3BtnNorm").classList.toggle("active", isNorm);
+        document.getElementById("l3BtnDef").classList.toggle("active", !isNorm);
+
+        document.getElementById("l3Title").textContent = eng
+          ? "Рівень 3: Порівняння Greedy (v0.4) vs Min-Cost Flow (v0.5)"
+          : "Рівень 3: Кого рятувати першим і як зекономити 1,8 млн грн?";
+        document.getElementById("l3BtnGreedy").textContent = eng
+          ? "Greedy (жадібний v0.4)" : "Підключити до найближчого (базовий)";
+        document.getElementById("l3BtnMcf").textContent = eng
+          ? "Min-Cost Flow (глобальний v0.5)" : "Оптимізувати всю мережу (розумний)";
+
+        const gSol = isNorm ? SOL_GREEDY_NORM : SOL_GREEDY_DEF;
+        const mSol = isNorm ? SOL_MCF_NORM : SOL_MCF_DEF;
+        const curSol = isMcf ? mSol : gSol;
+
+        document.getElementById("l3SvgBox").innerHTML = renderGridMapSvg(curSol, { clickable: false });
+
+        const maxLen = Math.max(gSol.total_length_m, mSol.total_length_m, 1);
+        const maxCap = Math.max(gSol.total_capex_uah, mSol.total_capex_uah, 1);
+        const savedM = gSol.total_length_m - mSol.total_length_m;
+        const savedK = (gSol.total_capex_uah - mSol.total_capex_uah) / 1000.0;
+
+        document.getElementById("l3CompBadge").textContent = isMcf ? "Розумний план активний" : "Базовий план (дорожче)";
+        document.getElementById("l3CompBadge").className = isMcf ? "badge badge-safe" : "badge badge-amber";
+
+        document.getElementById("l3CompBars").innerHTML = `
+          <div class="bar-block">
+            <div class="bar-header">
+              <span>${eng ? "Довжина трас: Greedy" : "Кабель (найближче підключення)"}</span>
+              <span class="mono">${fmtNum(gSol.total_length_m)} м</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(gSol.total_length_m / maxLen * 100).toFixed(1)}%; background:#94a3b8;"></div></div>
+          </div>
+          <div class="bar-block">
+            <div class="bar-header">
+              <span style="color:var(--blue)">${eng ? "Довжина трас: Min-Cost Flow" : "Кабель (розумний план)"}</span>
+              <span class="mono" style="color:var(--blue)">${fmtNum(mSol.total_length_m)} м</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(mSol.total_length_m / maxLen * 100).toFixed(1)}%; background:#0284c7;"></div></div>
+          </div>
+          <div class="bar-block">
+            <div class="bar-header">
+              <span>${eng ? "CAPEX: Greedy" : "Бюджет (найближче підключення)"}</span>
+              <span class="mono">${fmtNum(gSol.total_capex_uah / 1000, 1)} тис. грн</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(gSol.total_capex_uah / maxCap * 100).toFixed(1)}%; background:#94a3b8;"></div></div>
+          </div>
+          <div class="bar-block">
+            <div class="bar-header">
+              <span style="color:var(--green)">${eng ? "CAPEX: Min-Cost Flow" : "Бюджет (розумний план)"}</span>
+              <span class="mono" style="color:var(--green)">${fmtNum(mSol.total_capex_uah / 1000, 1)} тис. грн</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(mSol.total_capex_uah / maxCap * 100).toFixed(1)}%; background:#16a34a;"></div></div>
+          </div>
+        `;
+
+        document.getElementById("l3SavingBanner").innerHTML = `
+          <div class="saving-banner-title">Економія завдяки глобальній оптимізації (${isNorm ? "штатний день" : "дефіцит -50%"})</div>
+          <div class="saving-banner-val">-${fmtNum(savedM)} м кабелю та -${fmtNum(savedK, 1)} тис. грн</div>
+          <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+            Захист лікарні та водоканалу (P1): <strong>${fmtNum(curSol.p1_coverage_pct, 0)}%</strong> |
+            ${eng ? `Макс. втрати dU: <strong>${fmtNum(curSol.max_voltage_drop_pct, 2)}%</strong>` : "Усі критичні об'єкти під захистом"}
+          </div>
+        `;
+
+        document.getElementById("l3ExplainBox").innerHTML = eng
+          ? "<strong>Чому Min-Cost Flow виграє:</strong> жадібний алгоритм блокує локальні резерви першими споживачами, змушуючи тягнути довгі дорогі кабелі великого перерізу. Потокова оптимізація розподіляє потужність глобально."
+          : "<strong>Простими словами:</strong> замість того щоб підключати будинки по черзі «до найближчого», програма дивиться на все село одразу й уникає зайвих сотень метрів дорогого кабелю.";
+
+        // Engineer table
+        document.getElementById("l3TableBadge").textContent = `${curSol.method} (${isNorm ? "100%" : "-50%"})`;
+        let rows = curSol.connections.map(c => `
+          <tr>
+            <td><strong>[P${c.priority}]</strong> ${c.consumer}</td>
+            <td>${c.generator}</td>
+            <td class="mono">${c.supplied_kw} / ${c.demand_kw} кВт</td>
+            <td class="mono">${fmtNum(c.route.length_m)} м</td>
+            <td class="mono">${fmtNum(c.route.road_m)} / ${fmtNum(c.route.offroad_m)} м</td>
+            <td class="mono">${c.cable_type}</td>
+            <td class="mono">${fmtNum(c.current_a, 1)} А</td>
+            <td class="mono">${fmtNum(c.voltage_drop_pct, 2)}%</td>
+            <td class="mono">${fmtNum(c.capex_uah)} грн</td>
+          </tr>
+        `).join("");
+        document.getElementById("l3TableWrap").innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Споживач</th><th>Джерело</th><th>Потужність</th><th>Довжина</th>
+                <th>Дорога / Ґрунт</th><th>Кабель АВБбШв</th><th>Струм</th><th>dU%</th><th>CAPEX</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      // =====================================================================
+      // 7. RENDER LEVEL 4 (SURVIVAL N-1 + 24H BESS)
+      // =====================================================================
+      function renderLevel4A() {
+        const eng = state.mode === "engineer";
+        const disabledArr = Array.from(state.l4Disabled);
+        const sol = solveMinCostFlow(state.l4CapFactor, disabledArr);
+
+        document.getElementById("l4BtnNormal").classList.toggle("active", state.l4CapFactor === 1.0 && disabledArr.length === 0);
+        document.getElementById("l4BtnDef50").classList.toggle("active", state.l4CapFactor === 0.5);
+
+        document.getElementById("l4aHeading").textContent = eng
+          ? "Блок А: Інтерактивний аудит надійності N-1 та стрес-тестування"
+          : "Блок А: Симулятор аварій (спробуй зламати мережу!)";
+        document.getElementById("l4N1Title").textContent = eng
+          ? "Автоматичний аудит за критерієм N-1 (клікніть рядок для імітації)"
+          : "Автоматичний тест на виживання: що буде, якщо виб'є 1 станцію?";
+
+        // Generator toggle cards
+        const genHtml = GENERATORS_BASE.map(g => {
+          const off = state.l4Disabled.has(g.id);
+          const avail = off ? 0 : Math.round(g.capacity_kw * state.l4CapFactor);
+          return `<button class="gen-card ${off ? "disabled" : ""}" data-gid="${g.id}">
+            <div class="gen-card-top">
+              <span class="gen-card-name">${g.id}: ${g.name}</span>
+              <span class="badge ${off ? "badge-red" : "badge-safe"}">${off ? "ВИМКНЕНО" : avail + " кВт"}</span>
+            </div>
+            <span class="gen-card-meta">${off ? "Натисніть, щоб відновити станцію" : "Натисніть, щоб зімітувати аварію"}</span>
+          </button>`;
+        }).join("");
+        const genGrid = document.getElementById("l4GenGrid");
+        genGrid.innerHTML = genHtml;
+        genGrid.querySelectorAll(".gen-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const gid = btn.getAttribute("data-gid");
+            if (state.l4Disabled.has(gid)) state.l4Disabled.delete(gid);
+            else state.l4Disabled.add(gid);
+            renderLevel4A();
+          });
+        });
+
+        document.getElementById("l4SvgBox").innerHTML = renderGridMapSvg(sol, { clickable: false });
+
+        // Verdict
+        const verdict = document.getElementById("l4Verdict");
+        if (sol.p1_coverage_pct >= 99.9) {
+          verdict.style.background = "var(--green-bg)";
+          verdict.style.border = "1.5px solid var(--green-border)";
+          verdict.style.color = "#15803d";
+          verdict.textContent = `Лікарня та Водоканал (P1) працюють на 100%! Загальне покриття громади: ${fmtNum(sol.overall_coverage_pct, 1)}%` +
+            (eng ? ` | Макс. dU: ${fmtNum(sol.max_voltage_drop_pct, 2)}%` : "");
+        } else {
+          verdict.style.background = "var(--red-bg)";
+          verdict.style.border = "1.5px solid var(--red-border)";
+          verdict.style.color = "#b91c1c";
+          verdict.textContent = `Критичний дефіцит! Вимкнено занадто багато станцій (P1: ${fmtNum(sol.p1_coverage_pct, 1)}%).`;
+        }
+
+        // Coverage progress bars
+        const covHtml = CONSUMERS_BASE.map(c => {
+          const sup = sol.perConsumer[c.id].supplied_kw;
+          const pct = (sup / c.demand_kw) * 100;
+          const col = pct >= 99.9 ? "#16a34a" : (pct > 0 ? "#d97706" : "#dc2626");
+          return `<div class="cov-row">
+            <div class="cov-row-top">
+              <span>[P${c.priority}] ${c.name}</span>
+              <span class="mono" style="color:${col}">${fmtNum(sup, 0)} / ${c.demand_kw} кВт (${fmtNum(pct, 0)}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${col};"></div></div>
+          </div>`;
+        }).join("");
+        document.getElementById("l4CovBars").innerHTML = covHtml;
+
+        // N-1 table
+        const n1Rows = N1_AUDIT.map(r => {
+          const isSel = state.l4CapFactor === 1.0 && state.l4Disabled.size === 1 && state.l4Disabled.has(r.id);
+          return `<tr class="clickable ${isSel ? "selected-row" : ""}" data-n1="${r.id}">
+            <td><strong>${r.id}</strong> ${r.name}</td>
+            <td class="mono">-${r.lost_kw} кВт</td>
+            <td class="mono" style="color:var(--green); font-weight:800;">${fmtNum(r.p1_pct, 0)}%</td>
+            <td class="mono">${fmtNum(r.overall_pct, 1)}%</td>
+            ${eng ? `<td class="mono">${fmtNum(r.max_du, 2)}%</td>` : ""}
+            <td><span class="badge badge-safe">Пройдено</span></td>
+          </tr>`;
+        }).join("");
+        const n1Table = document.getElementById("l4N1Table");
+        n1Table.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Відмова станції</th><th>Втрата</th><th>P1</th><th>Всього</th>
+                ${eng ? "<th>Макс dU</th>" : ""}
+                <th>Статус</th>
+              </tr>
+            </thead>
+            <tbody>${n1Rows}</tbody>
+          </table>
+        `;
+        n1Table.querySelectorAll("tr[data-n1]").forEach(tr => {
+          tr.addEventListener("click", () => {
+            state.l4CapFactor = 1.0;
+            state.l4Disabled = new Set([tr.getAttribute("data-n1")]);
+            renderLevel4A();
+          });
+        });
+      }
+
+      function renderLevel4B() {
+        const eng = state.mode === "engineer";
+        const h = state.l4Hour;
+        const hd = SIM_24H.hours[h];
+
+        document.getElementById("l4bHeading").textContent = eng
+          ? "Блок Б: Динамічна 24-годинна симуляція ВДЕ + біогаз + BESS (1200 кВт*год)"
+          : "Блок Б: 24 години життя громади та батарейка BESS (1200 кВт*год)";
+
+        document.getElementById("l4bBadges").innerHTML = `
+          <span class="badge badge-ver">Заряд батареї: ${fmtNum(SIM_24H.min_soc_pct, 1)}% - ${fmtNum(SIM_24H.max_soc_pct, 1)}%</span>
+          <span class="badge badge-safe">Лікарня зі світлом: ${SIM_24H.p1_uptime_hours}/24 год</span>
+          <span class="badge badge-purple">Аварійних відключень: ${fmtNum(SIM_24H.total_shed_kwh, 0)} кВт*год</span>
+        `;
+
+        document.getElementById("l4HourLabel").textContent = `${String(h).padStart(2, "0")}:00`;
+        document.getElementById("l4HourSlider").value = h;
+
+        const isCharging = hd.bess_kw < -0.5;
+        const isDischarging = hd.bess_kw > 0.5;
+        const batCol = hd.soc_pct > 40 ? "#16a34a" : (hd.soc_pct > 20 ? "#d97706" : "#dc2626");
+        const modeTxt = isCharging
+          ? `Заряджається (+${fmtNum(-hd.bess_kw, 0)} кВт від надлишку сонця)`
+          : isDischarging
+            ? `Віддає енергію селу (${fmtNum(hd.bess_kw, 0)} кВт)`
+            : "Режим очікування (баланс)";
+
+        document.getElementById("l4BatteryCard").innerHTML = `
+          <div style="font-weight:800; font-size:0.95rem;">Стан о ${String(h).padStart(2, "0")}:00</div>
+          <div class="battery-shell">
+            <div class="battery-level" style="width:${Math.max(4, hd.soc_pct).toFixed(1)}%; background:${batCol};"></div>
+          </div>
+          <div class="mono" style="font-size:1.6rem; font-weight:800; color:${batCol};">${fmtNum(hd.soc_pct, 1)}%</div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">${modeTxt}</div>
+          <div style="width:100%; border-top:1px solid var(--border); padding-top:10px; font-size:0.82rem; text-align:left; display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; justify-content:space-between;"><span>Сонце + Вітер + Біогаз:</span><strong class="mono">${fmtNum(hd.gen_total_kw, 0)} кВт</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Споживання громади:</span><strong class="mono">${fmtNum(hd.load_total_kw, 0)} кВт</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Критичні об'єкти (P1):</span><strong class="mono" style="color:var(--green)">Працюють (${fmtNum(hd.load_p1_kw, 0)} кВт)</strong></div>
+          </div>
+        `;
+
+        // Dual-panel SVG chart
+        const W = 680, H = 360, padL = 52, padR = 20, plotW = W - padL - padR;
+        const topY = 24, topH = 160, botY = 216, botH = 110;
+        const maxKw = 500;
+        const hx = hr => padL + (hr / 23) * plotW;
+        const hyKw = kw => topY + topH - (kw / maxKw) * topH;
+        const hySoc = s => botY + botH - (s / 100) * botH;
+
+        const hrs = SIM_24H.hours;
+        const areaPoly = (topVals, botVals) => {
+          const p1 = topVals.map((v, i) => `${hx(i).toFixed(1)},${hyKw(v).toFixed(1)}`);
+          const p2 = botVals.map((v, i) => `${hx(i).toFixed(1)},${hyKw(v).toFixed(1)}`).reverse();
+          return p1.concat(p2).join(" ");
+        };
+
+        const zeros = new Array(24).fill(0);
+        const bioY = hrs.map(x => x.biogas_kw);
+        const winY = hrs.map(x => x.biogas_kw + x.wind_kw);
+        const solY = hrs.map(x => x.gen_total_kw);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" id="bessSvg" style="cursor:pointer;">`;
+        svg += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+        svg += `<rect x="${padL}" y="${topY}" width="${plotW}" height="${topH}" fill="#f8fafc" stroke="#cbd5e1"/>`;
+        svg += `<rect x="${padL}" y="${botY}" width="${plotW}" height="${botH}" fill="#f8fafc" stroke="#cbd5e1"/>`;
+
+        for (let kw = 0; kw <= maxKw; kw += 100) {
+          const yy = hyKw(kw);
+          svg += `<line x1="${padL}" y1="${yy}" x2="${padL + plotW}" y2="${yy}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${padL - 6}" y="${yy + 3}" fill="#64748b" font-size="10" text-anchor="end">${kw}</text>`;
+        }
+
+        for (const s of [0, 15, 50, 95, 100]) {
+          const yy = hySoc(s);
+          const col = s === 15 ? "#dc2626" : (s === 95 ? "#16a34a" : "#e2e8f0");
+          svg += `<line x1="${padL}" y1="${yy}" x2="${padL + plotW}" y2="${yy}" stroke="${col}" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${padL - 6}" y="${yy + 3}" fill="#64748b" font-size="10" text-anchor="end">${s}%</text>`;
+        }
+
+        for (let hr = 0; hr < 24; hr += 3) {
+          const xx = hx(hr);
+          svg += `<text x="${xx}" y="${botY + botH + 16}" fill="#64748b" font-size="10" text-anchor="middle">${String(hr).padStart(2, "0")}:00</text>`;
+        }
+
+        svg += `<polygon points="${areaPoly(bioY, zeros)}" fill="#7c3aed" opacity="0.28"/>`;
+        svg += `<polygon points="${areaPoly(winY, bioY)}" fill="#06b6d4" opacity="0.30"/>`;
+        svg += `<polygon points="${areaPoly(solY, winY)}" fill="#facc15" opacity="0.42"/>`;
+
+        const loadPts = hrs.map(x => `${hx(x.hour).toFixed(1)},${hyKw(x.load_total_kw).toFixed(1)}`).join(" ");
+        const p1Pts = hrs.map(x => `${hx(x.hour).toFixed(1)},${hyKw(x.load_p1_kw).toFixed(1)}`).join(" ");
+        svg += `<polyline points="${loadPts}" fill="none" stroke="#0f172a" stroke-width="2.5"/>`;
+        svg += `<polyline points="${p1Pts}" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>`;
+
+        const socPts = hrs.map(x => `${hx(x.hour).toFixed(1)},${hySoc(x.soc_pct).toFixed(1)}`).join(" ");
+        const socArea = `${socPts} ${hx(23).toFixed(1)},${hySoc(0).toFixed(1)} ${hx(0).toFixed(1)},${hySoc(0).toFixed(1)}`;
+        svg += `<polygon points="${socArea}" fill="#0284c7" opacity="0.18"/>`;
+        svg += `<polyline points="${socPts}" fill="none" stroke="#0284c7" stroke-width="2.6"/>`;
+
+        // Current hour cursor
+        const curX = hx(h);
+        svg += `<line x1="${curX}" y1="${topY}" x2="${curX}" y2="${botY + botH}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4,2"/>`;
+        svg += `<circle cx="${curX}" cy="${hyKw(hd.load_total_kw)}" r="5" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${curX}" cy="${hySoc(hd.soc_pct)}" r="5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>`;
+
+        svg += `<text x="${padL + 8}" y="${topY + 14}" fill="#0f172a" font-size="11" font-weight="800">Генерація (Сонце + Вітер + Біогаз) vs Споживання (кВт)</text>`;
+        svg += `<text x="${padL + 8}" y="${botY + 14}" fill="#0f172a" font-size="11" font-weight="800">Заряд батарейки BESS (SoC, %; безпечний коридор 15% - 95%)</text>`;
+        svg += `</svg>`;
+
+        const chartBox = document.getElementById("l4ChartBox");
+        chartBox.innerHTML = svg;
+        const svgEl = document.getElementById("bessSvg");
+        svgEl.addEventListener("click", (e) => {
+          const rect = svgEl.getBoundingClientRect();
+          const relX = ((e.clientX - rect.left) / rect.width) * W;
+          const hr = Math.max(0, Math.min(23, Math.round(((relX - padL) / plotW) * 23)));
+          state.l4Hour = hr;
+          renderLevel4B();
+        });
+      }
+
+      // =====================================================================
+      // 8. NAVIGATION & EVENT BINDINGS
+      // =====================================================================
+      function renderAll() {
+        document.body.classList.toggle("mode-engineer", state.mode === "engineer");
+        document.getElementById("btnModeSimple").classList.toggle("active", state.mode === "simple");
+        document.getElementById("btnModeEngineer").classList.toggle("active", state.mode === "engineer");
+
+        document.querySelectorAll(".step-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.getAttribute("data-level")) === state.level);
+        });
+        document.querySelectorAll(".level-section").forEach((sec, idx) => {
+          sec.classList.toggle("active", idx + 1 === state.level);
+        });
+
+        document.getElementById("stepCounter").textContent = `Рівень ${state.level} із 4`;
+        document.getElementById("btnPrevLevel").disabled = state.level === 1;
+        document.getElementById("btnPrevLevel").style.opacity = state.level === 1 ? "0.45" : "1";
+        document.getElementById("btnNextLevel").textContent = state.level === 4 ? "На початок" : "Далі";
+
+        renderLevel1();
+        renderLevel2();
+        renderLevel3();
+        renderLevel4A();
+        renderLevel4B();
+      }
+
+      document.getElementById("btnModeSimple").addEventListener("click", () => { state.mode = "simple"; renderAll(); });
+      document.getElementById("btnModeEngineer").addEventListener("click", () => { state.mode = "engineer"; renderAll(); });
+
+      document.querySelectorAll(".step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.level = Number(btn.getAttribute("data-level"));
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("btnPrevLevel").addEventListener("click", () => {
+        if (state.level > 1) { state.level--; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+      document.getElementById("btnNextLevel").addEventListener("click", () => {
+        state.level = state.level < 4 ? state.level + 1 : 1;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Level 1 controls
+      document.getElementById("l1BtnOld").addEventListener("click", () => { state.l1State = "old"; renderLevel1(); });
+      document.getElementById("l1BtnBreak").addEventListener("click", () => { state.l1State = "break"; renderLevel1(); });
+      document.getElementById("l1BtnSmart").addEventListener("click", () => { state.l1State = "smart"; renderLevel1(); });
+
+      // Level 2 controls
+      document.getElementById("l2BtnDirect").addEventListener("click", () => { state.l2RouteMode = "direct"; renderLevel2(); });
+      document.getElementById("l2BtnAstar").addEventListener("click", () => { state.l2RouteMode = "astar"; renderLevel2(); });
+
+      // Level 3 controls
+      document.getElementById("l3BtnGreedy").addEventListener("click", () => { state.l3Algo = "greedy"; renderLevel3(); });
+      document.getElementById("l3BtnMcf").addEventListener("click", () => { state.l3Algo = "mcf"; renderLevel3(); });
+      document.getElementById("l3BtnNorm").addEventListener("click", () => { state.l3Cond = "norm"; renderLevel3(); });
+      document.getElementById("l3BtnDef").addEventListener("click", () => { state.l3Cond = "def"; renderLevel3(); });
+
+      // Level 4 controls
+      document.getElementById("l4BtnNormal").addEventListener("click", () => {
+        state.l4CapFactor = 1.0; state.l4Disabled.clear(); renderLevel4A();
+      });
+      document.getElementById("l4BtnDef50").addEventListener("click", () => {
+        state.l4CapFactor = 0.5; state.l4Disabled.clear(); renderLevel4A();
+      });
+      document.getElementById("l4BtnReset").addEventListener("click", () => {
+        state.l4CapFactor = 1.0; state.l4Disabled.clear(); renderLevel4A();
+      });
+
+      document.getElementById("l4HourSlider").addEventListener("input", (e) => {
+        state.l4Hour = Number(e.target.value);
+        renderLevel4B();
+      });
+
+      document.getElementById("l4PlayBtn").addEventListener("click", () => {
+        state.l4Playing = !state.l4Playing;
+        const btn = document.getElementById("l4PlayBtn");
+        if (state.l4Playing) {
+          btn.textContent = "Пауза";
+          state.l4Timer = setInterval(() => {
+            state.l4Hour = (state.l4Hour + 1) % 24;
+            renderLevel4B();
+          }, 650);
+        } else {
+          btn.textContent = "Запустити добу";
+          clearInterval(state.l4Timer);
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
