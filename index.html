@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Світлоярівка Smart Grid (v0.6) - Інтерактивний цифровий двійник</title>
+  <title>Світлоярівка Smart Grid (v0.6.1) - Воркбенч стійкого електроспоживання</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -78,6 +78,12 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand:hover .brand-title {
+      color: var(--blue);
     }
 
     .brand-logo {
@@ -172,15 +178,15 @@
 
     .stepper {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
     }
 
     .step-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
+      gap: 8px;
+      padding: 10px 11px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-sm);
@@ -189,6 +195,7 @@
       font-family: var(--font);
       transition: all 0.2s ease;
       box-shadow: var(--shadow-sm);
+      min-width: 0;
     }
 
     .step-btn:hover {
@@ -199,13 +206,13 @@
     .step-btn.active {
       border-color: var(--blue);
       background: var(--blue-bg);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.14);
     }
 
     .step-num {
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: 8px;
       background: var(--surface-2);
       color: var(--text-muted);
       font-weight: 800;
@@ -218,7 +225,7 @@
 
     .step-btn.active .step-num {
       background: var(--blue);
-      color: #fff;
+      color: #ffffff;
     }
 
     .step-text {
@@ -326,12 +333,22 @@
       margin-bottom: 16px;
     }
 
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px 16px;
       box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .kpi-label {
@@ -343,17 +360,15 @@
     }
 
     .kpi-value {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--text);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
     }
 
     .kpi-note {
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 2px;
     }
 
     /* Buttons */
@@ -365,64 +380,71 @@
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
       border: 1.5px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
       font-family: var(--font);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    .btn:hover { background: var(--surface-2); }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--surface-2);
+    }
 
-    .btn-primary.active, .btn-primary:hover {
+    .btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-primary.active {
       border-color: var(--blue);
       background: var(--blue);
-      color: #fff;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
     }
 
     .btn-danger.active {
       border-color: var(--red);
       background: var(--red);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
     }
 
     .btn-success.active {
       border-color: var(--green);
       background: var(--green);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
     }
 
     .btn-amber.active {
       border-color: var(--amber);
       background: var(--amber);
-      color: #fff;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22);
     }
 
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.82rem;
-    }
-
-    /* SVG containers */
+    /* SVG Containers */
     .svg-box {
       width: 100%;
-      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
+      background: var(--bg);
       overflow: hidden;
-      position: relative;
     }
 
     .svg-box svg {
@@ -431,116 +453,129 @@
       height: auto;
     }
 
-    /* Status cards list */
+    /* Level 1 Object Status List */
     .obj-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .obj-item {
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      transition: all 0.2s ease;
+      gap: 3px;
+      font-size: 0.84rem;
     }
 
-    .obj-item.ok { background: var(--green-bg); border-color: var(--green-border); }
-    .obj-item.warn { background: var(--amber-bg); border-color: var(--amber-border); }
-    .obj-item.off { background: var(--red-bg); border-color: var(--red-border); }
+    .obj-item.ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
 
-    .obj-name { font-weight: 800; font-size: 0.88rem; }
-    .obj-status { font-size: 0.78rem; font-weight: 700; }
+    .obj-item.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .obj-item.off {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .obj-name {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .obj-status {
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
     .obj-item.ok .obj-status { color: var(--green); }
     .obj-item.warn .obj-status { color: var(--amber); }
     .obj-item.off .obj-status { color: var(--red); }
 
-    /* Legend */
-    .legend {
+    /* Priority Strip & Comparison Bars */
+    .priority-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .legend-item {
+    .prio-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
-    .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .swatch-circle { border-radius: 50%; }
-
-    /* Comparison Bars */
     .bar-block {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .bar-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
+      color: var(--text);
     }
 
     .bar-track {
-      height: 14px;
+      width: 100%;
+      height: 11px;
       background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.35s ease;
+      transition: width 0.3s ease;
     }
 
     .saving-banner {
-      background: var(--green-bg);
+      background: linear-gradient(135deg, var(--green-bg), var(--blue-bg));
       border: 1.5px solid var(--green-border);
       border-radius: var(--radius-sm);
       padding: 14px 16px;
-      margin-top: 12px;
+      margin: 14px 0 4px;
     }
 
     .saving-banner-title {
       font-size: 0.82rem;
       font-weight: 800;
-      color: var(--green);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
     }
 
     .saving-banner-val {
       font-size: 1.35rem;
       font-weight: 800;
-      color: var(--text);
-      margin-top: 4px;
+      color: var(--green);
+      margin-top: 2px;
     }
 
-    /* Tables */
+    /* Tables & Monospace */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      margin-top: 12px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
     }
@@ -548,32 +583,289 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       background: var(--surface);
     }
 
-    th, td {
-      padding: 10px 12px;
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 800;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      border-bottom: 1.5px solid var(--border);
       white-space: nowrap;
     }
 
-    th {
-      background: var(--surface-2);
-      font-weight: 800;
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
     }
 
-    tr:last-child td { border-bottom: none; }
-    tr.clickable { cursor: pointer; transition: background 0.15s; }
-    tr.clickable:hover { background: var(--blue-bg); }
-    tr.clickable.selected-row { background: var(--amber-bg); }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
 
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    tbody tr.clickable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    tbody tr.clickable:hover {
+      background: var(--blue-bg);
+    }
+
+    tbody tr.selected-row {
+      background: var(--amber-bg);
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    /* Hub / Hero & Route Map */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 60%, #f0fdf4 100%);
+      border: 1.5px solid var(--blue-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .mode-hint-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .route-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 14px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .route-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .route-card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .route-card[data-go="5"] .route-card-num {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .route-card-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .route-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      flex-grow: 1;
+    }
+
+    .route-card-cta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-top: 4px;
+    }
+
+    /* Workbench Styles */
+    .wb-intro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .wb-intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wb-section-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-light);
+      margin: 14px 0 8px;
+    }
+
+    .wb-section-label:first-child { margin-top: 0; }
+
+    .wb-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wb-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .wb-chip.checked {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+      color: var(--purple);
+    }
+
+    .wb-chip input {
+      accent-color: var(--purple);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .wb-mix-bar {
+      display: flex;
+      height: 28px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin: 10px 0 12px;
+    }
+
+    .wb-mix-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fff;
+      transition: width 0.3s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .wb-mix-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .wb-mix-item {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .btn-purple.active {
+      border-color: var(--purple);
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.22);
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 170px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .copy-toast {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      font-size: 0.8rem;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-toast.show { opacity: 1; }
 
     /* Generator Toggle Cards (Level 4) */
     .gen-grid {
@@ -738,12 +1030,21 @@
     .eng-only-inline { display: none; }
 
     /* Responsive */
-    @media (max-width: 960px) {
-      .grid-2, .grid-2-eq, .bess-panel {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 1080px) {
       .stepper {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .route-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-2-eq, .bess-panel, .hero-card, .wb-intro-grid {
+        grid-template-columns: 1fr;
       }
       .kpi-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -752,12 +1053,12 @@
 
     @media (max-width: 600px) {
       .stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .kpi-grid, .kpi-grid-4, .gen-grid, .route-grid, .wb-mix-legend {
         grid-template-columns: 1fr;
       }
-      .kpi-grid, .gen-grid {
-        grid-template-columns: 1fr;
-      }
-      .level-title {
+      .level-title, .hero-title {
         font-size: 1.3rem;
       }
       .mode-btn {
@@ -772,7 +1073,7 @@
   <!-- TOP HEADER -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
+      <div class="brand" id="brandHomeBtn" title="Повернутися на головну сторінку-хаб">
         <div class="brand-logo" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -781,7 +1082,7 @@
         <div class="brand-title-wrap">
           <div class="brand-title-row">
             <span class="brand-title">Світлоярівка Smart Grid</span>
-            <span class="badge badge-ver">v0.6</span>
+            <span class="badge badge-ver">v0.6.1</span>
             <span class="badge badge-safe">Синтетична модель: без реальних координат</span>
           </div>
         </div>
@@ -798,35 +1099,49 @@
     </div>
   </header>
 
-  <!-- 4-LEVEL STEPPER -->
+  <!-- 6-TAB STEPPER -->
   <div class="container stepper-wrap">
-    <nav class="stepper" aria-label="4 рівні вирішення задачі">
-      <button class="step-btn active" data-level="1">
+    <nav class="stepper" aria-label="Навігація по проєкту">
+      <button class="step-btn active" data-level="0">
+        <span class="step-num">0</span>
+        <span class="step-text">
+          <span class="step-kicker">Старт</span>
+          <span class="step-label">Головна (Огляд)</span>
+        </span>
+      </button>
+      <button class="step-btn" data-level="1">
         <span class="step-num">1</span>
         <span class="step-text">
           <span class="step-kicker">Рівень 1</span>
-          <span class="step-label">Чому село гасне?</span>
+          <span class="step-label">1. Проблема</span>
         </span>
       </button>
       <button class="step-btn" data-level="2">
         <span class="step-num">2</span>
         <span class="step-text">
           <span class="step-kicker">Рівень 2</span>
-          <span class="step-label">Безпечні траси</span>
+          <span class="step-label">2. Траси A*</span>
         </span>
       </button>
       <button class="step-btn" data-level="3">
         <span class="step-num">3</span>
         <span class="step-text">
           <span class="step-kicker">Рівень 3</span>
-          <span class="step-label">Пріоритети та економія</span>
+          <span class="step-label">3. Економія</span>
         </span>
       </button>
       <button class="step-btn" data-level="4">
         <span class="step-num">4</span>
         <span class="step-text">
           <span class="step-kicker">Рівень 4</span>
-          <span class="step-label">Виживання і 24 год</span>
+          <span class="step-label">4. Виживання і 24 год</span>
+        </span>
+      </button>
+      <button class="step-btn" data-level="5">
+        <span class="step-num">5</span>
+        <span class="step-text">
+          <span class="step-kicker">Рівень 5</span>
+          <span class="step-label">5. Воркбенч відбудови</span>
         </span>
       </button>
     </nav>
@@ -835,48 +1150,166 @@
   <!-- MAIN CONTENT -->
   <main class="container">
 
+    <!-- ==================== LEVEL 0: HOME HUB ==================== -->
+    <section class="level-section active" id="level0">
+      <div class="hero-card">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="badge badge-purple">АДШІ - III лабораторія</span>
+            <span class="badge badge-ver">Конкурс «Ідеї майбутнього - 2027»</span>
+          </div>
+          <h1 class="hero-title" id="l0HeroTitle">
+            Світлоярівка Smart Grid: Воркбенч стійкого електроспоживання громад
+          </h1>
+          <p class="hero-desc" id="l0HeroDesc">
+            Від вразливої централізації до автономних «клітинних» мікромереж (принцип «Порядок -> Хаос -> Новий порядок вищої живучості»). Проєкт показує на прикладі синтетичного села Світлоярівка, як за допомогою ШІ спроєктувати надійну підземну енергомережу та перенести цю методику на відбудову будь-якої громади України.
+          </p>
+          <div class="btn-group" style="margin-bottom:0;">
+            <button class="btn btn-primary active" id="l0StartBtn">Почати шлях з Рівня 1 -></button>
+            <button class="btn btn-purple active" id="l0WbBtn">Перейти у Воркбенч відбудови</button>
+          </div>
+        </div>
+
+        <div class="mode-hint-card">
+          <div style="font-weight:800; font-size:0.95rem; color:var(--text);">Два рівні глибини в один клік</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            <strong>Простий режим:</strong> зрозуміла графічна мова для громад, школярів та презентації без складних термінів.
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            <strong>Інженерний режим:</strong> кабелі АВБбШв 0,4 кВ за ПУЕ, втрати напруги dU%, алгоритми A* / Min-Cost Flow (SPFA) та аудит N-1.
+          </div>
+          <button class="btn btn-sm" id="l0QuickModeBtn" style="align-self:flex-start;">
+            Перемкнути на інженерний режим
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Scale KPI Cards -->
+      <div class="kpi-grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label">Економія бюджету CAPEX</div>
+          <div class="kpi-value" style="color:var(--green);">-1 825,2 тис. грн</div>
+          <div class="kpi-note">Та -260 м кабелю завдяки глобальній оптимізації</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Захист критичних вузлів</div>
+          <div class="kpi-value" style="color:var(--red);">100% захист P1</div>
+          <div class="kpi-note">Лікарня й Водоканал зі світлом при -50% та N-1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Автономна доба BESS</div>
+          <div class="kpi-value" style="color:var(--blue);">24 / 24 год</div>
+          <div class="kpi-note">Накопичувач 1200 кВт*год (заряд 18,2% - 95,0%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Масштаб відбудови</div>
+          <div class="kpi-value" style="color:var(--purple);">Будь-яка громада</div>
+          <div class="kpi-note">Перенесення методики через Воркбенч і ШІ-Workflow</div>
+        </div>
+      </div>
+
+      <!-- Full Interactive Route Map (5 Steps) -->
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="font-size:1.15rem; font-weight:800;">Повний маршрут проєкту: оберіть будь-який рівень</h2>
+        <span style="font-size:0.84rem; color:var(--text-muted);">Натисніть на картку, щоб відкрити інтерактивний екран</span>
+      </div>
+      <div class="route-grid" id="l0RouteGrid">
+        <button class="route-card" data-go="1">
+          <span class="route-card-num">1</span>
+          <span class="route-card-title">Чому село гасне?</span>
+          <span class="route-card-desc">Проблема єдиної повітряної ЛЕП, інтерактивний тест обриву та перехід на локальні джерела.</span>
+          <span class="route-card-cta">Відкрити Рівень 1 -></span>
+        </button>
+        <button class="route-card" data-go="2">
+          <span class="route-card-num">2</span>
+          <span class="route-card-title">Безпечні підземні траси</span>
+          <span class="route-card-desc">Обхід 5 перешкод (ставок, будинки, яр) вздовж вуличних коридорів (79,4% по дорогах).</span>
+          <span class="route-card-cta">Відкрити Рівень 2 -></span>
+        </button>
+        <button class="route-card" data-go="3">
+          <span class="route-card-num">3</span>
+          <span class="route-card-title">Пріоритети та економія 1,83 млн грн</span>
+          <span class="route-card-desc">Світлофор критичності P1-P3 та живий батл алгоритмів (Greedy vs Min-Cost Flow).</span>
+          <span class="route-card-cta">Відкрити Рівень 3 -></span>
+        </button>
+        <button class="route-card" data-go="4">
+          <span class="route-card-num">4</span>
+          <span class="route-card-title">Виживання N-1 та 24 години</span>
+          <span class="route-card-desc">Пульт відмови будь-якої станції, похмурий день -50% та анімація батарейки BESS.</span>
+          <span class="route-card-cta">Відкрити Рівень 4 -></span>
+        </button>
+        <button class="route-card" data-go="5">
+          <span class="route-card-num">5</span>
+          <span class="route-card-title">Воркбенч стійкого електроспоживання</span>
+          <span class="route-card-desc">Підбір мінімально необхідного складу генерації під будь-яку громаду України + промпт для ШІ.</span>
+          <span class="route-card-cta" style="color:var(--purple);">Відкрити Воркбенч -></span>
+        </button>
+      </div>
+
+      <!-- Two Layers of the Project -->
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-title">
+            <span>Для широкого загалу та громад</span>
+            <span class="badge badge-safe">Проста мова</span>
+          </div>
+          <ul style="padding-left:18px; color:var(--text-muted); font-size:0.9rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Наочність без формул:</strong> одразу видно, де є світло, як оминаються перешкоди і скільки бюджету зекономлено.</li>
+            <li><strong>Живі експерименти:</strong> можна власноруч «розірвати ЛЕП», вимкнути станцію чи прокрутити 24 години доби.</li>
+            <li><strong>Практична користь:</strong> Воркбенч підказує оптимальне співвідношення сонця, вітру, базової генерації та батарей для будь-якого села чи містечка.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>Під капотом для інженерів</span>
+            <span class="badge badge-ver">ПУЕ / Алгоритми</span>
+          </div>
+          <ul style="padding-left:18px; color:var(--text-muted); font-size:0.9rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Просторовий ШІ:</strong> зважений граф 100x100 (10 м/кл.), маршрутизація A* (вага дороги 1.0, ґрунту 1.65) та обхід 5 перешкод.</li>
+            <li><strong>Глобальна оптимізація:</strong> точний порт Min-Cost Flow (SPFA) із лексикографічними штрафами P1 &gt; P2 &gt; P3.</li>
+            <li><strong>Електротехніка за ПУЕ:</strong> автоматичний підбір кабелю АВБбШв 0,4 кВ, розрахунок струму, втрат dU% (&lt;= 5% / 10%), аудит N-1 та погодинний BESS SoC.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== LEVEL 1 ==================== -->
-    <section class="level-section active" id="level1">
+    <section class="level-section" id="level1">
       <div class="level-header">
         <div>
-          <h1 class="level-title" id="l1Title">Рівень 1: Чому село гасне від одного обриву?</h1>
+          <h1 class="level-title" id="l1Title">Рівень 1: Чому село гасне при одному обриві?</h1>
           <p class="level-subtitle" id="l1Subtitle">
-            Натисніть кнопки нижче, щоб побачити різницю між старою повітряною лінією та автономною підземною мікромережею.
+            Порівняйте стару радіальну повітряну ЛЕП із децентралізованою мікромережею Smart Grid, натискаючи кнопки нижче.
           </p>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
+          <div class="card-title">
+            <span>Інтерактивна сцена громади «Світлоярівка»</span>
+          </div>
           <div class="btn-group">
             <button class="btn btn-amber active" id="l1BtnOld">Стара мережа (до)</button>
             <button class="btn btn-danger" id="l1BtnBreak">Розірвати зовнішню ЛЕП!</button>
             <button class="btn btn-success" id="l1BtnSmart">Увімкнути Smart Grid (після)</button>
           </div>
-
           <div class="svg-box" id="l1SvgBox"></div>
-
           <div class="obj-list" id="l1ObjList"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span id="l1CardHeading">Що відбувається зараз?</span>
-            <span class="badge badge-amber" id="l1StateBadge">Ризик блекауту</span>
+            <span>Що відбувається в мережі?</span>
+            <span class="badge badge-amber" id="l1StateBadge">Одна точка відмови</span>
           </div>
-          <p id="l1ExplainMain" style="color: var(--text-muted); font-size: 0.94rem;"></p>
+          <p id="l1ExplainMain" style="color:var(--text-muted); font-size:0.94rem;"></p>
           <div class="info-box" id="l1ExplainBox"></div>
-
-          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
-            <div style="padding: 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);">
-              <div style="font-weight: 800; font-size: 0.88rem; margin-bottom: 4px;">Головна ідея проєкту</div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);" id="l1IdeaText"></div>
-            </div>
-            <div style="padding: 12px; border-radius: 10px; background: var(--green-bg); border: 1px solid var(--green-border);">
-              <div style="font-weight: 800; font-size: 0.88rem; color: var(--green); margin-bottom: 4px;">Інформаційна безпека</div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">
-                «Світлоярівка» є повністю синтетичною моделлю (1 x 1 км). У проєкті немає реальних координат чи схем діючих об'єктів енергетики.
-              </div>
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <div style="font-weight:800; font-size:0.9rem; margin-bottom:6px;">Головна ідея «доступного цифрового двійника»</div>
+            <p id="l1IdeaText" style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px;"></p>
+            <div style="font-size:0.82rem; color:var(--green); font-weight:700;">
+              Інформаційна безпека: модель «Світлоярівки» (включно з 3D-мапою TheoTown) є повністю синтетичною й не містить реальних координат енергооб'єктів.
             </div>
           </div>
         </div>
@@ -898,29 +1331,25 @@
 
       <div class="grid-2">
         <div class="card">
-          <div class="btn-group">
-            <button class="btn btn-danger" id="l2BtnDirect">Навпростець (так не можна)</button>
-            <button class="btn btn-primary active" id="l2BtnAstar">Уздовж вулиць (розумний шлях)</button>
+          <div class="card-title">
+            <span>Мапа «Світлоярівки» (1 x 1 км)</span>
+            <div class="btn-group" style="margin-bottom:0;">
+              <button class="btn btn-danger btn-sm" id="l2BtnDirect">Навпростець (так не можна)</button>
+              <button class="btn btn-primary btn-sm active" id="l2BtnAstar">Уздовж вулиць (розумний шлях)</button>
+            </div>
           </div>
           <div class="svg-box" id="l2SvgBox"></div>
-          <div class="legend">
-            <span class="legend-item"><span class="swatch swatch-circle" style="background:#dc2626"></span> P1: Лікарня, Водоканал</span>
-            <span class="legend-item"><span class="swatch swatch-circle" style="background:#d97706"></span> P2: Ферма</span>
-            <span class="legend-item"><span class="swatch swatch-circle" style="background:#0284c7"></span> P3: Житло</span>
-            <span class="legend-item"><span class="swatch" style="background:#16a34a"></span> Локальні станції</span>
-            <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span> Вуличний коридор</span>
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span> Ставок</span>
-            <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Забудова</span>
-            <span class="legend-item"><span class="swatch" style="background:#b45309"></span> Яр</span>
+          <div style="font-size:0.8rem; color:var(--text-light); margin-top:8px;">
+            Підказка: клікніть по будь-якому об'єкту або кольоровій лінії на мапі, щоб переглянути деталі його підключення.
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span id="l2DetailTitle">Деталі маршруту</span>
-            <span class="badge badge-ver">Клікніть по мапі</span>
+            <span>Деталі обраного підключення</span>
+            <span class="badge badge-ver">Клік по мапі</span>
           </div>
-          <div id="l2DetailContent" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+          <div id="l2DetailContent"></div>
           <div class="info-box" id="l2ModeNote"></div>
         </div>
       </div>
@@ -930,45 +1359,39 @@
     <section class="level-section" id="level3">
       <div class="level-header">
         <div>
-          <h1 class="level-title" id="l3Title">Рівень 3: Кого рятувати першим і як зекономити?</h1>
+          <h1 class="level-title" id="l3Title">Рівень 3: Кого рятувати першим і як зекономити 1,8 млн грн?</h1>
           <p class="level-subtitle" id="l3Subtitle">
-            Порівняйте просте підключення до найближчої станції з глобальним розумним планом усієї мережі.
+            Світлофор пріоритетів захищає лікарню й водоканал, а глобальна оптимізація скорочує протяжність кабелів і бюджет проєкту.
           </p>
         </div>
       </div>
 
-      <!-- Priority traffic light -->
-      <div class="card" style="margin-bottom: 16px; padding: 14px 18px;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <span style="font-weight:800; font-size:0.9rem;">Світлофор пріоритетів живлення:</span>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <span class="badge badge-red">1. Червоний (P1): Лікарня + Водоканал (60 кВт)</span>
-            <span class="badge badge-amber">2. Бурштиновий (P2): Фермерський комплекс (120 кВт)</span>
-            <span class="badge badge-ver">3. Синій (P3): Житлові сектори (230 кВт)</span>
-          </div>
-        </div>
+      <div class="priority-strip">
+        <span class="prio-pill badge-red">Червоний (P1): Лікарня + Водоканал (60 кВт) - завжди перші</span>
+        <span class="prio-pill badge-amber">Жовтий (P2): Фермерський комплекс (120 кВт)</span>
+        <span class="prio-pill badge-ver">Синій (P3): Житлові сектори (230 кВт)</span>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:12px;">
-            <div class="btn-group" style="margin-bottom:0;">
-              <button class="btn btn-amber btn-sm" id="l3BtnGreedy">Підключити до найближчого (базовий)</button>
-              <button class="btn btn-primary btn-sm active" id="l3BtnMcf">Оптимізувати всю мережу (розумний)</button>
-            </div>
-            <div class="btn-group" style="margin-bottom:0;">
-              <button class="btn btn-success btn-sm active" id="l3BtnNorm">Штатний день (100%)</button>
-              <button class="btn btn-danger btn-sm" id="l3BtnDef">Похмурий день (-50%)</button>
-            </div>
+          <div class="card-title">
+            <span>Порівняння топології на мапі</span>
           </div>
-
+          <div class="btn-group">
+            <button class="btn btn-amber btn-sm" id="l3BtnGreedy">Підключити до найближчого (базовий)</button>
+            <button class="btn btn-primary btn-sm active" id="l3BtnMcf">Оптимізувати всю мережу (розумний)</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-success btn-sm active" id="l3BtnNorm">Штатний день (100%)</button>
+            <button class="btn btn-danger btn-sm" id="l3BtnDef">Похмурий день (-50%)</button>
+          </div>
           <div class="svg-box" id="l3SvgBox"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span id="l3CompHeading">Ефект розумного планування</span>
-            <span class="badge badge-safe" id="l3CompBadge">Оптимально</span>
+            <span>Ефект оптимізації</span>
+            <span class="badge badge-safe" id="l3CompBadge">Розумний план активний</span>
           </div>
           <div id="l3CompBars"></div>
           <div class="saving-banner" id="l3SavingBanner"></div>
@@ -976,11 +1399,11 @@
         </div>
       </div>
 
-      <!-- Engineer-only full table -->
-      <div class="card eng-only" style="margin-top: 16px;">
+      <!-- Engineer-only detailed cable & PUE table -->
+      <div class="card eng-only" style="margin-top:16px;">
         <div class="card-title">
-          <span>Інженерна таблиця підключень та розрахунку кабелів АВБбШв 0,4 кВ за ПУЕ</span>
-          <span class="badge badge-ver" id="l3TableBadge">Min-Cost Flow</span>
+          <span>Інженерна таблиця підключень і кабелів АВБбШв 0,4 кВ за ПУЕ</span>
+          <span class="badge badge-ver" id="l3TableBadge">Min-Cost Flow (100%)</span>
         </div>
         <div class="table-wrap" id="l3TableWrap"></div>
       </div>
@@ -1049,10 +1472,132 @@
       </div>
     </section>
 
+    <!-- ==================== LEVEL 5: WORKBENCH ==================== -->
+    <section class="level-section" id="level5">
+      <div class="level-header">
+        <div>
+          <h1 class="level-title" id="l5Title">Рівень 5: Воркбенч стійкого електроспоживання (відбудова громад)</h1>
+          <p class="level-subtitle" id="l5Subtitle">
+            Перенесіть методику Світлоярівки на будь-який населений пункт України: підберіть мінімально необхідний склад системи та отримайте готовий Workflow-промпт для ШІ.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Philosophy Cards -->
+      <div class="wb-intro-grid">
+        <div class="wb-intro-card">
+          <div style="font-weight:800; font-size:0.92rem; color:var(--purple); margin-bottom:4px;">1. Принцип клітини (Порядок -> Хаос -> Новий порядок)</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            Замість однієї вразливої мегамережі - автономні гнучкі мікромережі, які живуть і самовідновлюються як клітини в біології.
+          </div>
+        </div>
+        <div class="wb-intro-card">
+          <div style="font-weight:800; font-size:0.92rem; color:var(--blue); margin-bottom:4px;">2. Зв'язка життєвих постачань</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            Енергетика не існує окремо: вона тримає воду, медицину, тепло, зв'язок та локальну економіку соціальної групи.
+          </div>
+        </div>
+        <div class="wb-intro-card">
+          <div style="font-weight:800; font-size:0.92rem; color:var(--green); margin-bottom:4px;">3. ШІ на чорновій роботі (Workflow)</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            Людина задає мапу й пріоритети громади, а ШІ перебирає десятки комбінацій генерації й трас до мінімального кошторису.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Constructor -->
+      <div class="grid-2" style="margin-bottom:16px;">
+        <!-- Left: Community Parameters -->
+        <div class="card">
+          <div class="card-title">
+            <span>Параметри нової громади</span>
+            <span class="badge badge-purple">Конструктор</span>
+          </div>
+
+          <div class="wb-section-label">1. Швидкий масштаб (пресети)</div>
+          <div class="btn-group" id="wbPresetGroup">
+            <button class="btn btn-purple btn-sm" data-preset="small">Мале село / хутір (~100 кВт)</button>
+            <button class="btn btn-purple btn-sm active" data-preset="svitloyarivka">Аграрна громада - Світлоярівка (~410 кВт)</button>
+            <button class="btn btn-purple btn-sm" data-preset="town">Містечко / мікрорайон (~1 200 кВт)</button>
+          </div>
+
+          <div class="wb-section-label">2. Сумарне пікове навантаження громади</div>
+          <div class="slider-row" style="margin:6px 0 10px;">
+            <input type="range" id="wbLoadSlider" min="50" max="2000" step="10" value="410" aria-label="Пікове навантаження громади">
+            <strong class="mono" id="wbLoadVal" style="font-size:1.1rem; min-width:95px; text-align:right;">410 кВт</strong>
+          </div>
+
+          <div class="wb-section-label">3. Наявні об'єкти та ресурси громади</div>
+          <div class="wb-chips">
+            <label class="wb-chip checked">
+              <input type="checkbox" id="wbChkP1" checked disabled>
+              <span>Лікарня / ФАП та Водоканал (P1 - обов'язково)</span>
+            </label>
+            <label class="wb-chip checked" id="wbLblAgro">
+              <input type="checkbox" id="wbChkAgro" checked>
+              <span>Агрокомплекс / відходи для біогазу</span>
+            </label>
+            <label class="wb-chip checked" id="wbLblSchool">
+              <input type="checkbox" id="wbChkSchool" checked>
+              <span>Школа / Укриття / Пункт незламності</span>
+            </label>
+          </div>
+
+          <div class="wb-section-label">4. Природно-кліматична зона України</div>
+          <div class="btn-group" id="wbZoneGroup">
+            <button class="btn btn-primary btn-sm active" data-zone="center">Лісостеп / Центр (як Світлоярівка)</button>
+            <button class="btn btn-primary btn-sm" data-zone="south">Південь / Степ (високе сонце)</button>
+            <button class="btn btn-primary btn-sm" data-zone="north">Північ / Полісся (фокус на базу і BESS)</button>
+            <button class="btn btn-primary btn-sm" data-zone="wind">Вітрові зони / Карпати</button>
+          </div>
+
+          <div class="wb-section-label">5. Цільова автономність критичних вузлів P1</div>
+          <div class="btn-group" id="wbAutonomyGroup" style="margin-bottom:0;">
+            <button class="btn btn-success btn-sm active" data-aut="24">24 год</button>
+            <button class="btn btn-success btn-sm" data-aut="48">48 год</button>
+            <button class="btn btn-success btn-sm" data-aut="72">72 год</button>
+          </div>
+        </div>
+
+        <!-- Right: Live Recommendation -->
+        <div class="card">
+          <div class="card-title">
+            <span>Рекомендований склад системи</span>
+            <span class="badge badge-safe">Максимум живучості - мінімум коштів</span>
+          </div>
+
+          <div style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">
+            Оптимальне співвідношення генерації (% та кВт):
+          </div>
+          <div class="wb-mix-bar" id="wbMixBar"></div>
+          <div class="wb-mix-legend" id="wbMixLegend"></div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr); margin-bottom:12px;" id="wbKpis"></div>
+
+          <div class="info-box" id="wbReasonBox" style="margin-top:0;"></div>
+        </div>
+      </div>
+
+      <!-- AI Workflow Prompt Generator -->
+      <div class="card">
+        <div class="card-title">
+          <span>Генератор завдання для ШІ (AI Workflow)</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="copy-toast" id="wbCopyToast">Скопійовано!</span>
+            <button class="btn btn-purple active btn-sm" id="wbCopyBtn">Скопіювати Workflow-промпт для ШІ</button>
+          </div>
+        </div>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+          Скопіюйте цей структурований промпт і вставте його в Gemini або Claude разом із картою чи описом вашого населеного пункту, щоб за хвилину розпочати проєктування мікромережі за методикою «Світлоярівки»:
+        </p>
+        <textarea class="prompt-box" id="wbPromptBox" readonly aria-label="Готовий Workflow-промпт для ШІ"></textarea>
+      </div>
+    </section>
+
     <!-- Prev / Next Navigation -->
     <div class="step-footer-nav">
       <button class="btn" id="btnPrevLevel">Назад</button>
-      <span id="stepCounter" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Рівень 1 із 4</span>
+      <span id="stepCounter" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Головна сторінка</span>
       <button class="btn btn-primary active" id="btnNextLevel">Далі</button>
     </div>
   </main>
@@ -1060,10 +1605,11 @@
   <footer>
     <div class="container footer-inner">
       <div>
-        <strong>Світлоярівка Smart Grid (v0.6)</strong> - Автор: Даніїл Клєвцов-Ковтеба (ВСП «КФК ПІТБ ДДМА»)
+        <strong>Світлоярівка Smart Grid (v0.6.1)</strong> - Автор: Даніїл Клєвцов-Ковтеба (ВСП «КФК ПІТБ ДДМА»)
       </div>
       <div>
-        Академія дослідників штучного інтелекту (АДШІ, ІІІ лабораторія) - Конкурс «Ідеї майбутнього - 2027»
+        АДШІ (III лабораторія) - Конкурс «Ідеї майбутнього - 2027» -
+        <a href="https://github.com/kovtebadaniil-coder/svitloyarivka-smart-grid" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:700; text-decoration:none;">GitHub репозиторій</a>
       </div>
     </div>
   </footer>
@@ -1626,7 +2172,7 @@
       // =====================================================================
       const state = {
         mode: "simple", // "simple" | "engineer"
-        level: 1,       // 1..4
+        level: 0,       // 0..5 (0 = Home Hub)
         l1State: "old", // "old" | "break" | "smart"
         l2RouteMode: "astar", // "direct" | "astar"
         l2SelectedCid: "C1",
@@ -1636,10 +2182,40 @@
         l4Disabled: new Set(),
         l4Hour: 12,
         l4Playing: false,
-        l4Timer: null
+        l4Timer: null,
+        wb: {
+          preset: "svitloyarivka",
+          loadKw: 410,
+          hasAgro: true,
+          hasSchool: true,
+          zone: "center",
+          autonomyH: 24
+        }
       };
 
+      const LEVEL_NAMES = [
+        "Головна (Огляд)",
+        "Рівень 1: Проблема",
+        "Рівень 2: Траси A*",
+        "Рівень 3: Економія",
+        "Рівень 4: Виживання і 24 год",
+        "Рівень 5: Воркбенч відбудови"
+      ];
+
       const fmtNum = (n, dec = 0) => n.toLocaleString("uk-UA", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+      // =====================================================================
+      // 2B. RENDER LEVEL 0 (HOME HUB)
+      // =====================================================================
+      function renderLevel0() {
+        const eng = state.mode === "engineer";
+        document.getElementById("l0HeroTitle").textContent = eng
+          ? "Світлоярівка Smart Grid v0.6.1: Цифровий двійник та Spatial AI оптимізатор мікромереж 0,4 кВ"
+          : "Світлоярівка Smart Grid: Воркбенч стійкого електроспоживання громад";
+        document.getElementById("l0QuickModeBtn").textContent = eng
+          ? "Перемкнути на простий режим (для всіх)"
+          : "Перемкнути на інженерний режим (ПУЕ / алгоритми)";
+      }
 
       // =====================================================================
       // 3. SHARED SVG MAP RENDERER (Levels 2, 3, 4)
@@ -2328,6 +2904,171 @@
       }
 
       // =====================================================================
+      // 7B. RENDER LEVEL 5 (WORKBENCH OF SUSTAINABLE POWER CONSUMPTION)
+      // =====================================================================
+      function renderLevel5() {
+        const eng = state.mode === "engineer";
+        const wb = state.wb;
+
+        document.getElementById("wbLoadSlider").value = wb.loadKw;
+        document.getElementById("wbLoadVal").textContent = `${fmtNum(wb.loadKw)} кВт`;
+
+        document.querySelectorAll("#wbPresetGroup button").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-preset") === wb.preset);
+        });
+        document.querySelectorAll("#wbZoneGroup button").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-zone") === wb.zone);
+        });
+        document.querySelectorAll("#wbAutonomyGroup button").forEach(b => {
+          b.classList.toggle("active", Number(b.getAttribute("data-aut")) === wb.autonomyH);
+        });
+
+        document.getElementById("wbChkAgro").checked = wb.hasAgro;
+        document.getElementById("wbLblAgro").classList.toggle("checked", wb.hasAgro);
+        document.getElementById("wbChkSchool").checked = wb.hasSchool;
+        document.getElementById("wbLblSchool").classList.toggle("checked", wb.hasSchool);
+
+        // Compute optimal mix ratios based on climate zone & resources
+        let solarPct = 52, windPct = 22, basePct = 26;
+        let zoneName = "Лісостеп / Центр (як Світлоярівка)";
+        if (wb.zone === "south") {
+          solarPct = 62; windPct = 18; basePct = 20;
+          zoneName = "Південь / Степ (високе сонце)";
+        } else if (wb.zone === "north") {
+          solarPct = 40; windPct = 22; basePct = 38;
+          zoneName = "Північ / Полісся (фокус на базу і BESS)";
+        } else if (wb.zone === "wind") {
+          solarPct = 38; windPct = 38; basePct = 24;
+          zoneName = "Вітрові зони / Карпати";
+        }
+
+        if (!wb.hasAgro) {
+          basePct = Math.max(18, basePct - 6);
+          solarPct += 4;
+          windPct += 2;
+        }
+
+        const reserveFactor = wb.autonomyH === 72 ? 1.35 : (wb.autonomyH === 48 ? 1.32 : 1.30);
+        const totalGenKw = Math.round((wb.loadKw * reserveFactor) / 5) * 5;
+        const solarKw = Math.round((totalGenKw * solarPct) / 100);
+        const windKw = Math.round((totalGenKw * windPct) / 100);
+        const baseKw = Math.max(10, totalGenKw - solarKw - windKw);
+        const baseLabel = wb.hasAgro ? "Біогаз (база)" : "Газова когенерація (база)";
+
+        // BESS sizing: baseline Svitloyarivka 1200 kWh for 410 kW @ 24h (~2.93 h of peak)
+        const zoneBessMult = wb.zone === "north" ? 1.22 : (wb.zone === "south" ? 0.92 : 1.0);
+        const autMult = wb.autonomyH === 72 ? 1.75 : (wb.autonomyH === 48 ? 1.38 : 1.0);
+        const schoolMult = wb.hasSchool ? 1.08 : 1.0;
+        const bessKwh = Math.round((wb.loadKw * 2.93 * zoneBessMult * autMult * schoolMult) / 20) * 20;
+
+        const estCapexSavingK = Math.round((wb.loadKw / 410) * 1825.2);
+        const estCableSavingM = Math.round((wb.loadKw / 410) * 260);
+
+        // Render Mix Bar
+        document.getElementById("wbMixBar").innerHTML = `
+          <div class="wb-mix-seg" style="width:${solarPct}%; background:#eab308; color:#0f172a;">СЕС ${solarPct}%</div>
+          <div class="wb-mix-seg" style="width:${windPct}%; background:#0284c7;">Вітер ${windPct}%</div>
+          <div class="wb-mix-seg" style="width:${basePct}%; background:#7c3aed;">База ${basePct}%</div>
+        `;
+
+        document.getElementById("wbMixLegend").innerHTML = `
+          <div class="wb-mix-item">
+            <div style="font-weight:800; color:#b45309;">СЕС (${solarPct}%)</div>
+            <div class="mono" style="font-size:1.05rem; font-weight:800;">${fmtNum(solarKw)} кВт</div>
+          </div>
+          <div class="wb-mix-item">
+            <div style="font-weight:800; color:var(--blue);">Вітер (${windPct}%)</div>
+            <div class="mono" style="font-size:1.05rem; font-weight:800;">${fmtNum(windKw)} кВт</div>
+          </div>
+          <div class="wb-mix-item">
+            <div style="font-weight:800; color:var(--purple);">${baseLabel} (${basePct}%)</div>
+            <div class="mono" style="font-size:1.05rem; font-weight:800;">${fmtNum(baseKw)} кВт</div>
+          </div>
+        `;
+
+        document.getElementById("wbKpis").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Мінімально необхідна генерація</div>
+            <div class="kpi-value" style="color:var(--green);">${fmtNum(totalGenKw)} кВт</div>
+            <div class="kpi-note">Резерв +${Math.round((reserveFactor - 1) * 100)}% для N-1</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Накопичувач BESS</div>
+            <div class="kpi-value" style="color:var(--blue);">${fmtNum(bessKwh)} кВт*год</div>
+            <div class="kpi-note">Автономність P1: ${wb.autonomyH} год</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Орієнтовна економія (MCF + A*)</div>
+            <div class="kpi-value" style="color:var(--purple);">~${fmtNum(estCapexSavingK)} тис. грн</div>
+            <div class="kpi-note">Та ~${fmtNum(estCableSavingM)} м кабелю</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Рівень живучості N-1</div>
+            <div class="kpi-value" style="color:var(--green);">100% P1</div>
+            <div class="kpi-note">Лікарня й Водоканал захищені</div>
+          </div>
+        `;
+
+        // Dynamic textual recommendation
+        const reasons = [];
+        if (wb.hasAgro) {
+          reasons.push("Наявність агрокомплексу дозволяє використати локальний біогаз як стабільну цілодобову базу (85% КВВП), що різко зменшує потрібну ємність дорогих батарей.");
+        } else {
+          reasons.push("Оскільки агрокомплексу для біогазу немає, базове навантаження рекомендовано закрити компактною газопоршневою когенерацією (електрика + тепло для соцоб'єктів).");
+        }
+        if (wb.zone === "south") {
+          reasons.push("Для Півдня та Степу збільшено частку СЕС (62%) через високу інсоляцію.");
+        } else if (wb.zone === "north") {
+          reasons.push("Для Півночі та Полісся посилено базову генерацію (38%) та ємність BESS для компенсації похмурих зимових тижнів.");
+        } else if (wb.zone === "wind") {
+          reasons.push("Підвищений вітровий потенціал дозволяє збалансувати 38% вітрогенерації, яка добре працює вночі та взимку.");
+        } else {
+          reasons.push("Збалансована пропорція Лісостепу повторює перевірений еталон Світлоярівки.");
+        }
+        if (wb.loadKw > 700) {
+          reasons.push(eng
+            ? "Інженерне зауваження (>700 кВт): для такого масштабу доцільно закладати кільцеву розподільчу мережу 10 кВ із 2-3 КТП 10/0,4 кВ замість суто ліній 0,4 кВ, щоб утримати dU <= 5%."
+            : "Для великої громади понад 700 кВт доцільно розбити мережу на 2-3 автономні «клітини» з локальними підстанціями.");
+        }
+
+        document.getElementById("wbReasonBox").innerHTML =
+          `<strong>Чому саме ця конфігурація оптимальна?</strong><br>${reasons.join(" ")}`;
+
+        // Generate AI Workflow Prompt
+        const objectsList = [
+          "Лікарня / ФАП та Водоканал (Пріоритет 1 - критично)",
+          wb.hasAgro ? "Агрокомплекс / ферма (Пріоритет 2 + сировина для біогазу)" : null,
+          wb.hasSchool ? "Школа / Укриття / Пункт незламності (Пріоритет 1-2)" : null,
+          "Житловий сектор громади (Пріоритет 3)"
+        ].filter(Boolean).join("; ");
+
+        const promptText =
+`ТИ - ШІ-архітектор децентралізованих мікромереж за методикою "Світлоярівка Smart Grid (v0.6.1)".
+ЗАВДАННЯ: Спроєктувати схему стійкого автономного електропостачання для громади на основі її карти/ландшафту, досягнувши максимальної живучості за мінімальний кошторис.
+
+ВХІДНІ ПАРАМЕТРИ ГРОМАДИ:
+- Сумарне пікове навантаження: ${wb.loadKw} кВт
+- Природно-кліматична зона України: ${zoneName}
+- Ключові об'єкти: ${objectsList}
+- Цільова автономність критичних вузлів P1: ${wb.autonomyH} год
+
+РЕКОМЕНДОВАНИЙ БАЗОВИЙ СКЛАД СИСТЕМИ (Воркбенч):
+- Сумарна генерація (з резервом N-1): ${totalGenKw} кВт
+- СЕС: ${solarKw} кВт (${solarPct}%) | Вітер: ${windKw} кВт (${windPct}%) | ${baseLabel}: ${baseKw} кВт (${basePct}%)
+- Накопичувач енергії BESS: ${bessKwh} кВт*год (коридор заряду 15% - 95%)
+
+ЕТАЛОННІ ПРАВИЛА ПРОЄКТУВАННЯ (МЕТОДИКА СВІТЛОЯРІВКИ):
+1. Прокладати підземні кабелі переважно вздовж вуличних коридорів (алгоритм A*, вага дороги 1.0, ґрунту 1.65) в обхід водойм, щільної забудови та ярів.
+2. Розподіляти потоки глобально (Min-Cost Flow) із суворим захистом пріоритетів P1 > P2 > P3.
+3. Перевірити переріз кабелів та втрати напруги dU (<= 5% у штатному, <= 10% в аварійному режимі; для >700 кВт розглянути кільце 10 кВ + КТП).
+4. Провести аудит надійності N-1 (відмова кожного джерела по черзі) та 24-годинну симуляцію балансу ВДЕ + BESS.
+
+ПОЧНИ З ПЕРШОГО КРОКУ: запитай у мене карту (або схему вулиць і перешкод) населеного пункту та запропонуй 2 варіанти розміщення вузлів генерації.`;
+
+        document.getElementById("wbPromptBox").value = promptText;
+      }
+
+      // =====================================================================
       // 8. NAVIGATION & EVENT BINDINGS
       // =====================================================================
       function renderAll() {
@@ -2339,39 +3080,64 @@
           b.classList.toggle("active", Number(b.getAttribute("data-level")) === state.level);
         });
         document.querySelectorAll(".level-section").forEach((sec, idx) => {
-          sec.classList.toggle("active", idx + 1 === state.level);
+          sec.classList.toggle("active", idx === state.level);
         });
 
-        document.getElementById("stepCounter").textContent = `Рівень ${state.level} із 4`;
-        document.getElementById("btnPrevLevel").disabled = state.level === 1;
-        document.getElementById("btnPrevLevel").style.opacity = state.level === 1 ? "0.45" : "1";
-        document.getElementById("btnNextLevel").textContent = state.level === 4 ? "На початок" : "Далі";
+        document.getElementById("stepCounter").textContent = LEVEL_NAMES[state.level];
+        const prevBtn = document.getElementById("btnPrevLevel");
+        const nextBtn = document.getElementById("btnNextLevel");
 
+        if (state.level === 0) {
+          prevBtn.disabled = true;
+          prevBtn.style.opacity = "0.45";
+          prevBtn.textContent = "Назад";
+          nextBtn.textContent = "Почати: Рівень 1 ->";
+        } else {
+          prevBtn.disabled = false;
+          prevBtn.style.opacity = "1";
+          prevBtn.textContent = state.level === 1 ? "<- На головну" : `<- Рівень ${state.level - 1}`;
+          nextBtn.textContent = state.level < 5 ? `Далі: Рівень ${state.level + 1} ->` : "На головну";
+        }
+
+        renderLevel0();
         renderLevel1();
         renderLevel2();
         renderLevel3();
         renderLevel4A();
         renderLevel4B();
+        renderLevel5();
       }
+
+      function goToLevel(lvl) {
+        state.level = lvl;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("brandHomeBtn").addEventListener("click", () => goToLevel(0));
+      document.getElementById("l0StartBtn").addEventListener("click", () => goToLevel(1));
+      document.getElementById("l0WbBtn").addEventListener("click", () => goToLevel(5));
+      document.getElementById("l0QuickModeBtn").addEventListener("click", () => {
+        state.mode = state.mode === "simple" ? "engineer" : "simple";
+        renderAll();
+      });
+
+      document.querySelectorAll("#l0RouteGrid .route-card").forEach(card => {
+        card.addEventListener("click", () => goToLevel(Number(card.getAttribute("data-go"))));
+      });
 
       document.getElementById("btnModeSimple").addEventListener("click", () => { state.mode = "simple"; renderAll(); });
       document.getElementById("btnModeEngineer").addEventListener("click", () => { state.mode = "engineer"; renderAll(); });
 
       document.querySelectorAll(".step-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.level = Number(btn.getAttribute("data-level"));
-          renderAll();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
+        btn.addEventListener("click", () => goToLevel(Number(btn.getAttribute("data-level"))));
       });
 
       document.getElementById("btnPrevLevel").addEventListener("click", () => {
-        if (state.level > 1) { state.level--; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        if (state.level > 0) goToLevel(state.level - 1);
       });
       document.getElementById("btnNextLevel").addEventListener("click", () => {
-        state.level = state.level < 4 ? state.level + 1 : 1;
-        renderAll();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        goToLevel(state.level < 5 ? state.level + 1 : 0);
       });
 
       // Level 1 controls
@@ -2418,6 +3184,72 @@
           btn.textContent = "Запустити добу";
           clearInterval(state.l4Timer);
         }
+      });
+
+      // Level 5 (Workbench) controls
+      document.querySelectorAll("#wbPresetGroup button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = btn.getAttribute("data-preset");
+          state.wb.preset = p;
+          if (p === "small") {
+            state.wb.loadKw = 100;
+            state.wb.hasAgro = false;
+            state.wb.hasSchool = true;
+          } else if (p === "svitloyarivka") {
+            state.wb.loadKw = 410;
+            state.wb.hasAgro = true;
+            state.wb.hasSchool = true;
+          } else if (p === "town") {
+            state.wb.loadKw = 1200;
+            state.wb.hasAgro = false;
+            state.wb.hasSchool = true;
+          }
+          renderLevel5();
+        });
+      });
+
+      document.getElementById("wbLoadSlider").addEventListener("input", (e) => {
+        state.wb.loadKw = Number(e.target.value);
+        state.wb.preset = "custom";
+        renderLevel5();
+      });
+
+      document.getElementById("wbChkAgro").addEventListener("change", (e) => {
+        state.wb.hasAgro = e.target.checked;
+        renderLevel5();
+      });
+
+      document.getElementById("wbChkSchool").addEventListener("change", (e) => {
+        state.wb.hasSchool = e.target.checked;
+        renderLevel5();
+      });
+
+      document.querySelectorAll("#wbZoneGroup button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.wb.zone = btn.getAttribute("data-zone");
+          renderLevel5();
+        });
+      });
+
+      document.querySelectorAll("#wbAutonomyGroup button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.wb.autonomyH = Number(btn.getAttribute("data-aut"));
+          renderLevel5();
+        });
+      });
+
+      document.getElementById("wbCopyBtn").addEventListener("click", () => {
+        const box = document.getElementById("wbPromptBox");
+        box.select();
+        box.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          // Fallback ignored if restricted
+        }
+        const toast = document.getElementById("wbCopyToast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
       });
 
       renderAll();
